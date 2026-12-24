@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Open Karaoke - Host</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261108-idle-scan-score-spacing-v1">
+  <link rel="stylesheet" href="./css/style.css?v=20261224-tv-remote-v1">
 </head>
 <body class="host-page">
   <header class="topbar">
@@ -13,6 +13,7 @@
     <div class="topbar-actions">
       <button class="btn btn-ghost btn-small" id="fullscreenBtn" type="button" hidden>📺 TV Mode</button>
       <button class="btn btn-ghost btn-small" id="fullModeBtn" type="button" hidden>⛶ Full Mode</button>
+      <button class="btn btn-ghost btn-small" id="remoteMenuBtn" type="button" hidden aria-haspopup="dialog" aria-controls="tvRemoteOverlay">🎮 Remote Menu</button>
       <button class="btn btn-ghost btn-small host-scoring-toggle" id="scoringToggleBtn" type="button" aria-pressed="true" title="Turn karaoke entertainment scoring off" hidden>🏆 Scoring <span class="scoring-toggle-state">ON</span></button>
       <div class="status-pill" id="connectionStatus" data-state="loading">Connecting…</div>
     </div>
@@ -29,6 +30,17 @@
       <form id="createSessionForm" class="pin-form" autocomplete="off">
         <label class="field-label" for="createPinInput">Host PIN</label>
         <input id="createPinInput" class="text-input pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="4-8 digit PIN" required>
+        <button type="button" class="btn btn-secondary tv-pin-toggle" id="createPinKeypadToggle" aria-expanded="false" aria-controls="createPinKeypad">🎮 Use TV Remote Keypad</button>
+        <div class="tv-pin-keypad" id="createPinKeypad" data-pin-for="createPinInput" hidden aria-label="On-screen PIN keypad">
+          <p class="tv-pin-help">Use ▲ ▼ ◀ ▶ to choose numbers, then OK to enter. 4–8 digits.</p>
+          <div class="tv-pin-keys">
+            <button type="button" data-pin-key="1">1</button><button type="button" data-pin-key="2">2</button><button type="button" data-pin-key="3">3</button>
+            <button type="button" data-pin-key="4">4</button><button type="button" data-pin-key="5">5</button><button type="button" data-pin-key="6">6</button>
+            <button type="button" data-pin-key="7">7</button><button type="button" data-pin-key="8">8</button><button type="button" data-pin-key="9">9</button>
+            <button type="button" data-pin-key="clear" aria-label="Clear PIN">Clear</button><button type="button" data-pin-key="0">0</button><button type="button" data-pin-key="backspace" aria-label="Delete last PIN digit">⌫</button>
+          </div>
+          <p class="tv-pin-count" aria-live="polite">0 / 8 digits</p>
+        </div>
         <p class="mini-note no-top-margin">The PIN is stored only in this Host browser as a salted hash. It is not hard-coded in the site.</p>
         <button class="btn btn-primary btn-large full-width" id="createSessionBtn" type="submit">Create Karaoke Session</button>
       </form>
@@ -42,6 +54,17 @@
       <form id="unlockForm" class="pin-form" autocomplete="off">
         <label class="field-label" for="unlockPinInput">Host PIN</label>
         <input id="unlockPinInput" class="text-input pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Enter PIN" required>
+        <button type="button" class="btn btn-secondary tv-pin-toggle" id="unlockPinKeypadToggle" aria-expanded="false" aria-controls="unlockPinKeypad">🎮 Use TV Remote Keypad</button>
+        <div class="tv-pin-keypad" id="unlockPinKeypad" data-pin-for="unlockPinInput" hidden aria-label="On-screen PIN keypad">
+          <p class="tv-pin-help">Use ▲ ▼ ◀ ▶ to choose numbers, then OK to enter.</p>
+          <div class="tv-pin-keys">
+            <button type="button" data-pin-key="1">1</button><button type="button" data-pin-key="2">2</button><button type="button" data-pin-key="3">3</button>
+            <button type="button" data-pin-key="4">4</button><button type="button" data-pin-key="5">5</button><button type="button" data-pin-key="6">6</button>
+            <button type="button" data-pin-key="7">7</button><button type="button" data-pin-key="8">8</button><button type="button" data-pin-key="9">9</button>
+            <button type="button" data-pin-key="clear" aria-label="Clear PIN">Clear</button><button type="button" data-pin-key="0">0</button><button type="button" data-pin-key="backspace" aria-label="Delete last PIN digit">⌫</button>
+          </div>
+          <p class="tv-pin-count" aria-live="polite">0 / 8 digits</p>
+        </div>
         <button class="btn btn-primary btn-large full-width" id="unlockBtn" type="submit">Unlock Host</button>
       </form>
       <p class="form-message" id="unlockMessage" aria-live="polite"></p>
@@ -150,6 +173,7 @@
                 <option value="handwritten">Handwritten</option>
               </select>
             </label>
+            <button class="tv-icon-btn tv-remote-trigger" id="tvRemoteMenuBtn" type="button" title="Remote controls (OK / Menu)" aria-haspopup="dialog" aria-controls="tvRemoteOverlay">☷ <span>Menu</span></button>
             <button class="tv-icon-btn tv-full-toggle" id="tvFullToggleBtn" type="button" title="Switch to full video (V)" aria-pressed="false">⛶ <span>Full</span></button>
             <button class="tv-icon-btn" id="tvQrToggleBtn" type="button" title="Show guest QR (Q)">▦ <span>QR</span></button>
             <button class="tv-icon-btn" id="tvExitBtn" type="button" title="Exit TV mode (F)">⛶ <span>Exit</span></button>
@@ -284,12 +308,13 @@
 
         <div class="tv-shortcut-hint" id="tvShortcutHint" aria-hidden="true">
           <span><kbd>Space</kbd> Play/Pause</span>
-          <span><kbd>→ / N</kbd> Next</span>
-          <span><kbd>← / P</kbd> Previous</span>
+          <span><kbd>N</kbd> Next</span>
+          <span><kbd>P</kbd> Previous</span>
           <span><kbd>S</kbd> Stop</span>
           <span><kbd>Q</kbd> QR</span>
           <span><kbd>F</kbd> TV Mode</span>
           <span><kbd>V</kbd> Full Video</span>
+          <span><kbd>OK</kbd> Remote Menu</span>
         </div>
 
         <div class="volume-row">
@@ -391,7 +416,34 @@
     </div>
   </div>
 
+
+  <!-- One menu for mouse, desktop keyboard, and Smart/Android TV D-pad remote. -->
+  <div class="tv-remote-overlay" id="tvRemoteOverlay" role="dialog" aria-modal="true" aria-labelledby="tvRemoteTitle" hidden>
+    <div class="tv-remote-panel">
+      <div class="tv-remote-head">
+        <div><p class="eyebrow">OPEN KARAOKE</p><h2 id="tvRemoteTitle">TV Remote Controls</h2><p class="tv-remote-subtitle">Use the arrow keys to move, OK to select, Back to close.</p></div>
+        <button class="tv-remote-close" id="tvRemoteCloseBtn" type="button" aria-label="Close remote controls">✕</button>
+      </div>
+      <p class="tv-remote-category">DISPLAY</p>
+      <div class="tv-remote-grid">
+        <button type="button" data-tv-action="qr" class="tv-remote-tile"><span class="tv-remote-symbol">▦</span><strong id="tvRemoteQrLabel">Show QR Code</strong><small>Guests scan to join</small></button>
+        <button type="button" data-tv-action="tv" class="tv-remote-tile"><span class="tv-remote-symbol">📺</span><strong>TV Mode</strong><small>Videoke TV layout</small></button>
+        <button type="button" data-tv-action="full" class="tv-remote-tile"><span class="tv-remote-symbol">⛶</span><strong>Full Video</strong><small>Large karaoke video</small></button>
+        <button type="button" data-tv-action="normal" class="tv-remote-tile"><span class="tv-remote-symbol">▤</span><strong>Normal Mode</strong><small>Full Host dashboard</small></button>
+      </div>
+      <p class="tv-remote-category">PLAYBACK & SETTINGS</p>
+      <div class="tv-remote-grid tv-remote-grid-small">
+        <button type="button" data-tv-action="previous" class="tv-remote-tile"><span class="tv-remote-symbol">⏮</span><strong>Previous</strong><small>Previous song</small></button>
+        <button type="button" data-tv-action="playpause" class="tv-remote-tile"><span class="tv-remote-symbol">⏯</span><strong id="tvRemotePlayLabel">Play / Pause</strong><small>Current song</small></button>
+        <button type="button" data-tv-action="next" class="tv-remote-tile"><span class="tv-remote-symbol">⏭</span><strong>Next</strong><small>Skip song</small></button>
+        <button type="button" data-tv-action="theme" class="tv-remote-tile"><span class="tv-remote-symbol">🎨</span><strong>Next Theme</strong><small id="tvRemoteThemeLabel">Classic</small></button>
+        <button type="button" data-tv-action="queue" class="tv-remote-tile"><span class="tv-remote-symbol">☷</span><strong>Song Queue</strong><small>Open Host queue</small></button>
+      </div>
+      <p class="tv-remote-footer">Shortcut: press <strong>OK</strong> when no button is selected, or the <strong>Menu</strong> key, to open these controls.</p>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script type="module" src="./js/host.js?v=20261108-idle-scan-score-spacing-v1"></script>
+  <script type="module" src="./js/host.js?v=20261224-tv-remote-v1"></script>
 </body>
 </html>

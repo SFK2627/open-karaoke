@@ -111,6 +111,11 @@ const guestTurnStatusDetail = document.querySelector("#guestTurnStatusDetail");
 const guestEnableNotifications = document.querySelector("#guestEnableNotifications");
 const guestRejoinHint = document.querySelector("#guestRejoinHint");
 const guestRecentSearches = document.querySelector("#guestRecentSearches");
+const guestSearchHistory = document.querySelector("#guestSearchHistory");
+const guestSelectedRoom = document.querySelector("#guestSelectedRoom");
+const guestSelectedRoomCode = document.querySelector("#guestSelectedRoomCode");
+const guestChangeRoom = document.querySelector("#guestChangeRoom");
+const guestRoomField = document.querySelector("#guestRoomField");
 const guestFeedbackToast = document.querySelector("#guestFeedbackToast");
 const guestFeedbackText = document.querySelector("#guestFeedbackText");
 const guestFeedbackAction = document.querySelector("#guestFeedbackAction");
@@ -233,7 +238,6 @@ let turnAlertTimer = null;
 let queueSnapshotReady = false;
 let currentSongSnapshotReady = false;
 let guestToastTimer = null;
-let autoRejoinInFlight = false;
 const GUEST_SEARCH_HISTORY_KEY = "openKaraokeRecentSearches";
 // Precision thresholds are intentionally much tighter than the first Watch
 // build. Soft drift is corrected by briefly nudging the muted Guest player's
@@ -329,6 +333,8 @@ function setConnection(isOnline) {
 }
 
 function setGuestTab(tabName, { scroll = false } = {}) {
+  // Guest sections are private until this browser has actually joined a room.
+  if (!activeSessionId || document.body.dataset.guestJoined !== "true") return;
   const valid = ["watch", "search", "queue", "mine"].includes(tabName) ? tabName : "watch";
   document.body.dataset.guestSection = valid;
   guestTabButtons.forEach(button => {
@@ -386,12 +392,9 @@ function readRecentSearches() {
 function drawRecentSearches() {
   if (!guestRecentSearches) return;
   guestRecentSearches.replaceChildren();
-  const recent = readRecentSearches();
-  guestRecentSearches.hidden = recent.length === 0;
+  const recent = readRecentSearches().slice(0, 3);
+  guestSearchHistory.hidden = recent.length === 0;
   if (!recent.length) return;
-  const label = document.createElement("span");
-  label.textContent = "Recent:";
-  guestRecentSearches.append(label);
   recent.forEach(query => {
     const button = document.createElement("button");
     button.type = "button";
@@ -411,7 +414,7 @@ function drawRecentSearches() {
 function saveRecentSearch(query) {
   const normalized = String(query || "").trim();
   if (!normalized) return;
-  const next = [normalized, ...readRecentSearches().filter(item => item.toLowerCase() !== normalized.toLowerCase())].slice(0, 5);
+  const next = [normalized, ...readRecentSearches().filter(item => item.toLowerCase() !== normalized.toLowerCase())].slice(0, 3);
   try { localStorage.setItem(GUEST_SEARCH_HISTORY_KEY, JSON.stringify(next)); } catch {}
   drawRecentSearches();
 }
@@ -1178,7 +1181,7 @@ function setYouTubeSearchState() {
   searchBtn.disabled = !configured;
   searchInput.disabled = !configured;
   if (!configured) {
-    setMessage(searchMessage, "Search needs a YouTube Data API key. The direct-link reservation below still works.");
+    setMessage(searchMessage, "Song search is unavailable. You can still add a YouTube link.");
   }
 }
 
@@ -1203,7 +1206,7 @@ async function joinSession(sessionId, singerName) {
   const currentUser = context?.user;
 
   if (!database || !currentUser?.uid) {
-    throw new Error("Firebase is not ready yet. Refresh the page and try again.");
+    throw new Error("Can't connect to the room. Please refresh and try again.");
   }
 
   const sessionMetaRef = ref(database, `sessions/${sessionId}/meta`);
@@ -1247,7 +1250,9 @@ async function joinSession(sessionId, singerName) {
   displaySession.textContent = sessionId;
   joinPanel.hidden = true;
   roomPanel.hidden = false;
-  setGuestTab("watch");
+  document.body.dataset.guestJoined = "true";
+  setGuestTab("search");
+  window.scrollTo({ top: 0, behavior: "instant" });
   startWatchSyncTicker();
   setYouTubeSearchState();
   updateNotificationButton();
@@ -1459,9 +1464,29 @@ async function reserveSearchResult(item, button = null) {
   }
 }
 
+function updateSelectedRoom({ edit = false } = {}) {
+  const room = normalizeSession(sessionInput.value);
+  const ready = !edit && isValidSessionCode(room);
+  if (ready) sessionInput.value = room;
+  guestSelectedRoom.hidden = !ready;
+  guestRoomField.hidden = ready;
+  if (guestSelectedRoomCode) guestSelectedRoomCode.textContent = room;
+}
+
+guestChangeRoom?.addEventListener("click", () => {
+  updateSelectedRoom({ edit: true });
+  sessionInput.focus();
+});
+
+
 async function init() {
   const urlSession = new URLSearchParams(window.location.search).get("session");
   if (urlSession) sessionInput.value = normalizeSession(urlSession);
+  else {
+    const previousRoom = normalizeSession(localStorage.getItem("openKaraokeGuestSession"));
+    if (isValidSessionCode(previousRoom)) sessionInput.value = previousRoom;
+  }
+  updateSelectedRoom();
 
   const savedName = localStorage.getItem("openKaraokeSingerName");
   if (savedName) nameInput.value = savedName;
@@ -1490,36 +1515,12 @@ async function init() {
         scheduleRoomResync(40);
       }
     });
-    // Rejoin only when this same anonymous Firebase account has an existing
-    // guest record in the saved room. A new QR visit must still ask for a name.
-    const savedSession = localStorage.getItem("openKaraokeGuestSession");
-    const candidate = normalizeSession(urlSession || savedSession);
-    if (isValidSessionCode(candidate) && savedName && (!urlSession || candidate === normalizeSession(savedSession))) {
-      sessionInput.value = candidate;
-      if (guestRejoinHint) guestRejoinHint.hidden = false;
-      if (!autoRejoinInFlight) {
-        autoRejoinInFlight = true;
-        try {
-          const previous = await get(ref(db, `sessions/${candidate}/guests/${user.uid}`));
-          if (previous.exists() && !activeSessionId) {
-            const verifiedName = String(previous.val()?.name || savedName).trim().slice(0, 30);
-            if (verifiedName) {
-              nameInput.value = verifiedName;
-              await joinSession(candidate, verifiedName);
-              showGuestToast("✓ Reconnected to your karaoke room!");
-            }
-          }
-        } catch (error) {
-          // Expired room or changed anonymous identity: allow manual joining.
-          console.debug("Automatic rejoin unavailable:", error?.message || error);
-        } finally {
-          autoRejoinInFlight = false;
-        }
-      }
-    }
+    // Always require the guest to press Join Session. Restored room/name are
+    // suggestions only; never open the controller on a QR scan or page refresh.
+    updateSelectedRoom();
   } catch (error) {
     console.error(error);
-    setMessage(guestMessage, "Could not connect to Firebase. Ask the host to check the Firebase setup.", "error");
+    setMessage(guestMessage, "Can't connect right now. Please try again or ask your host.", "error");
     connectionStatus.textContent = "Connection Error";
     connectionStatus.dataset.state = "offline";
   }
@@ -1549,9 +1550,11 @@ joinForm.addEventListener("submit", async event => {
   } catch (error) {
     console.error("Guest join failed:", error);
     const rawMessage = String(error?.message || "");
-    const friendlyMessage = rawMessage.includes("_checkNotDeleted")
-      ? "Firebase connection refreshed unexpectedly. Reload this page once, then tap Join Session again."
-      : (rawMessage || "Could not join this session.");
+    const friendlyMessage = rawMessage.includes("Session not found")
+      ? "Room not found. Check the code or scan the QR again."
+      : (/(_checkNotDeleted|firebase|permission|auth\/|database|network|unavailable)/i.test(rawMessage)
+        ? "Couldn't connect to this room. Try again or ask your host."
+        : (rawMessage || "Couldn't join. Please try again."));
     setMessage(guestMessage, friendlyMessage, "error");
     button.disabled = false;
   }
@@ -1559,7 +1562,7 @@ joinForm.addEventListener("submit", async event => {
 
 guestMobileTabs?.addEventListener("click", event => {
   const button = event.target.closest("[data-guest-tab]");
-  if (!button) return;
+  if (!button || !activeSessionId) return;
   setGuestTab(button.dataset.guestTab, { scroll: true });
   if (button.dataset.guestTab === "watch") {
     // Use the actual tab tap as an autoplay-safe user gesture when possible.
@@ -1692,6 +1695,11 @@ guestTurnAlertClose?.addEventListener("click", () => {
 
 searchForm.addEventListener("submit", async event => {
   event.preventDefault();
+  if (!activeSessionId || !user || document.body.dataset.guestJoined !== "true") {
+    setMessage(guestMessage, "Join Session first to search for songs.", "error");
+    return;
+  }
+  if (guestSearchHistory) guestSearchHistory.open = false;
   const query = searchInput.value.trim();
   if (!query) {
     setMessage(searchMessage, "Type a song, artist, or karaoke title first.", "error");
@@ -1723,12 +1731,12 @@ searchForm.addEventListener("submit", async event => {
   try {
     const { results, cached, source } = await searchYouTubeVideosShared(db, activeSessionId, user.uid, query, 8);
     renderSearchResults(results);
-    setMessage(searchMessage, cached ? (source === "shared" ? "Results shared by your room — no extra YouTube search used." : "Showing saved results — no extra YouTube search used.") : `${results.length} result${results.length === 1 ? "" : "s"} found.`, "success");
+    setMessage(searchMessage, `${results.length} song${results.length === 1 ? "" : "s"} found.`, "success");
   } catch (error) {
     console.error(error);
     searchResults.className = "search-results empty-state";
     searchResults.textContent = "Search unavailable. You can still use a direct YouTube link below.";
-    setMessage(searchMessage, error.message || "YouTube search failed.", "error");
+    setMessage(searchMessage, "Couldn't search right now. Try again or add a YouTube link.", "error");
   } finally {
     searchBtn.disabled = !isYouTubeSearchConfigured();
   }
@@ -1917,11 +1925,13 @@ leaveBtn.addEventListener("click", async () => {
   updateWatchSongInfo();
   roomPanel.hidden = true;
   joinPanel.hidden = false;
+  document.body.dataset.guestJoined = "false";
+  updateSelectedRoom();
   applyGuestTheme("classic");
-  setGuestTab("watch");
+  window.scrollTo({ top: 0, behavior: "instant" });
   joinForm.querySelector("button").disabled = false;
   leaveBtn.disabled = false;
-  setMessage(guestMessage, "You left the session. Your waiting reservations remain in the queue until you cancel them or the Host removes them.", "success");
+  setMessage(guestMessage, "You've left the room. Join again anytime!", "success");
 });
 
 
@@ -1942,7 +1952,8 @@ window.addEventListener("online", () => {
 });
 
 
-document.body.dataset.guestSection = "watch";
+document.body.dataset.guestSection = "search";
+document.body.dataset.guestJoined = "false";
 applyGuestTheme(savedGuestTheme(), { animate: false });
 drawRecentSearches();
 updateNotificationButton();

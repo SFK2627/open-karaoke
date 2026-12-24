@@ -1,0 +1,240 @@
+/* Open Karaoke - Guest V2. Overrides guest layout only; Host & TV remain untouched. */
+body.guest-page [hidden],
+body.guest-page .guest-room[hidden],
+body.guest-page .guest-join-card[hidden],
+body.guest-page .guest-search-history[hidden] { display: none !important; }
+body.guest-page:not([data-guest-joined="true"]) #roomPanel { display: none !important; pointer-events: none !important; }
+body.guest-page[data-guest-joined="true"] #joinPanel { display: none !important; }
+body.guest-page .guest-visually-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important; clip-path: inset(50%) !important;
+}
+body.guest-page { overflow-x: clip; }
+body.guest-page .topbar {
+  min-height: 54px; padding: 9px clamp(14px,3vw,24px); gap: 8px;
+}
+body.guest-page .topbar .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; }
+body.guest-page .topbar .brand span { display: inline !important; font-size: .91rem; }
+body.guest-page .guest-page-name {
+  font: 700 .72rem/1.2 var(--karaoke-ui-font,system-ui,sans-serif);
+  color: var(--guest-muted-safe,var(--guest-muted));
+  border: 1px solid var(--guest-border); border-radius: 999px;
+  padding: 6px 10px; background: var(--guest-panel-a);
+}
+body.guest-page .page-shell.guest-shell {
+  width: min(calc(100% - 24px), 650px); margin-inline: auto; padding-top: 14px;
+}
+body.guest-page .panel { min-width: 0; }
+body.guest-page:not([data-guest-joined="true"]) .page-shell.guest-shell {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100dvh - 85px); padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+body.guest-page .guest-join-card {
+  width: 100%; max-width: 460px; margin: 0 auto !important;
+  padding: clamp(20px,4.5vw,30px) !important;
+  border-radius: 23px !important;
+}
+body.guest-page .guest-join-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.guest-page .guest-join-heading h1 { font-size: clamp(1.65rem,5vw,2.25rem); line-height: 1.14; margin: 0; }
+body.guest-page .guest-join-mic {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 56px; height: 56px; border: 1px solid var(--guest-border);
+  border-radius: 17px; background: color-mix(in srgb,var(--guest-accent) 12%,var(--guest-panel-a));
+  font-size: 1.65rem;
+}
+body.guest-page .guest-join-help { margin: 7px 0 19px !important; line-height: 1.45; font-size: .88rem; }
+body.guest-page .guest-join-form { margin: 0; display: grid; gap: 13px; }
+body.guest-page .guest-join-field { display: grid; min-width: 0; gap: 6px; }
+body.guest-page .guest-join-field .field-label { margin: 0; font-size: .8rem; }
+body.guest-page .guest-join-field .text-input {
+  min-height: 49px; padding: 11px 13px; border-radius: 12px;
+  font-size: 1rem; font-family: var(--karaoke-ui-font,system-ui,sans-serif) !important;
+}
+body.guest-page .guest-join-button {
+  min-height: 51px; border-radius: 12px; margin-top: 3px;
+  font-size: .95rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 9px;
+}
+body.guest-page .guest-join-button span { font-size: 1.35rem; line-height: 1; }
+body.guest-page .guest-selected-room {
+  display: flex; align-items: center; min-width: 0; gap: 10px;
+  border: 1px solid color-mix(in srgb,var(--guest-accent-2) 45%,var(--guest-border));
+  border-radius: 12px; padding: 10px 11px;
+  background: color-mix(in srgb,var(--guest-accent) 9%,var(--guest-panel-a));
+}
+body.guest-page .guest-selected-room-icon {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 28px; height: 28px; border-radius: 9px;
+  color: var(--guest-text); background: color-mix(in srgb,var(--guest-accent) 24%,var(--guest-panel-b));
+  font-size: 1rem; font-weight: 900;
+}
+body.guest-page .guest-selected-room-copy { display: grid; min-width: 0; gap: 2px; flex: 1; }
+body.guest-page .guest-selected-room-copy small { color: var(--guest-muted-safe); font-size: .69rem; }
+body.guest-page .guest-selected-room-copy strong {
+  font: 800 .79rem/1.25 var(--karaoke-ui-font,system-ui,sans-serif);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+body.guest-page .guest-change-room {
+  min-height: 34px; padding: 6px 7px; border: none; border-radius: 8px;
+  color: var(--guest-accent2-safe); background: transparent; cursor: pointer;
+  font: 750 .73rem/1.2 var(--karaoke-ui-font,system-ui,sans-serif);
+}
+body.guest-page .guest-change-room:focus-visible, body.guest-page .guest-leave-link:focus-visible {
+  outline: 2px solid var(--guest-accent2-safe); outline-offset: 2px;
+}
+body.guest-page #guestMessage:empty,
+body.guest-page #searchMessage:empty,
+body.guest-page #reserveMessage:empty { display: none !important; }
+body.guest-page .form-message { min-height: 0; margin: 6px 0 0; }
+body.guest-page .guest-room { gap: 9px; }
+body.guest-page .guest-summary-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 13px !important; border-radius: 15px !important;
+}
+body.guest-page .guest-summary-main { min-width: 0; display: flex; gap: 8px; align-items: center; }
+body.guest-page .guest-summary-icon { flex: 0 0 auto; }
+body.guest-page .guest-summary-copy { min-width: 0; gap: 2px; }
+body.guest-page .guest-summary-copy strong { font-size: .9rem; }
+body.guest-page .guest-summary-copy small { color: var(--guest-muted-safe); font-size: .66rem; line-height: 1.25; }
+body.guest-page .guest-summary-meta { min-width: 0; display: flex; align-items: center; gap: 8px; }
+body.guest-page .guest-summary-meta .guest-mini-stat { display: none !important; }
+body.guest-page .session-badge { max-width: 125px; margin: 0; }
+body.guest-page .session-badge strong { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.guest-page .guest-leave-link {
+  border: 0; background: none; color: var(--guest-muted-safe);
+  font: 750 .73rem/1.2 var(--karaoke-ui-font,system-ui,sans-serif);
+  text-decoration: underline; text-underline-offset: 3px; padding: 7px 2px; cursor: pointer;
+}
+body.guest-page .guest-turn-status[data-status="idle"] { display: none !important; }
+body.guest-page .guest-tab-btn { white-space: nowrap; }
+body.guest-page .reserve-card .section-heading { margin-bottom: 12px; }
+body.guest-page .reserve-card .section-heading h2 { margin: 0; font-size: 1.13rem; }
+body.guest-page #reservationState[data-locked="false"] { display: none !important; }
+body.guest-page .search-form { gap: 8px; grid-template-columns: minmax(0,1fr) auto; }
+body.guest-page .search-form .text-input { min-width: 0; font-size: .92rem; }
+body.guest-page .search-form .btn { white-space: nowrap; min-width: 78px; }
+body.guest-page .guest-search-history { margin-top: 7px; }
+body.guest-page .guest-search-history summary {
+  cursor: pointer; display: inline-flex; padding: 7px 3px; color: var(--guest-muted-safe);
+  font: 750 .71rem/1.25 var(--karaoke-ui-font,system-ui,sans-serif);
+  list-style: none;
+}
+body.guest-page .guest-search-history summary::-webkit-details-marker { display: none; }
+body.guest-page .guest-recent-searches {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 2px 0 6px !important;
+}
+body.guest-page .guest-recent-searches button { max-width: min(100%, 185px); min-height: 32px; padding: 6px 9px; }
+body.guest-page .guest-search-extra {
+  margin-top: 10px; padding: 0; border: 1px solid var(--guest-border);
+  border-radius: 11px; background: var(--guest-panel-soft);
+}
+body.guest-page .guest-search-extra summary {
+  cursor: pointer; font: 750 .76rem/1.3 var(--karaoke-ui-font,system-ui,sans-serif);
+  padding: 10px 12px; color: var(--guest-text); list-style: none;
+}
+body.guest-page .guest-search-extra summary::-webkit-details-marker { display: none; }
+body.guest-page .guest-search-extra summary::after { content: '+'; float: right; font-size: 1.1rem; color: var(--guest-muted-safe); }
+body.guest-page .guest-search-extra[open] summary::after { content: '−'; }
+body.guest-page .guest-search-extra summary span { color: var(--guest-muted-safe); font-weight: 550; font-size: .71rem; }
+body.guest-page .guest-search-extra .guest-dedication-compose {
+  margin: 0; padding: 0 11px 12px; border: none; border-radius: 0; background: transparent;
+}
+body.guest-page .guest-search-extra .field-label { font-size: .72rem; }
+body.guest-page .guest-search-extra .text-input { min-height: 41px; }
+body.guest-page .search-results { margin-top: 12px; gap: 8px; }
+body.guest-page .search-results.empty-state { padding: 15px 8px; border-radius: 10px; }
+body.guest-page .search-result-card { min-width: 0; }
+body.guest-page .search-result-info > strong { -webkit-line-clamp: 2 !important; white-space: normal; }
+body.guest-page .search-result-actions .btn { flex: 1 1 0; min-width: 0; }
+body.guest-page .manual-reserve { margin-top: 13px; }
+body.guest-page .manual-reserve summary { font-size: .74rem; }
+body.guest-page .guest-watch-note { margin-top: 8px; }
+body.guest-page .guest-tab-btn:focus-visible,
+body.guest-page .guest-join-button:focus-visible,
+body.guest-page .search-form .btn:focus-visible,
+body.guest-page .search-result-actions .btn:focus-visible {
+  outline: 2px solid var(--guest-accent2-safe); outline-offset: 2px;
+}
+@media (max-width: 620px) {
+  body.guest-page .topbar { height: 51px; min-height: 51px; padding: 8px 13px; }
+  body.guest-page .page-shell.guest-shell { width: min(calc(100% - 16px),620px); padding-top: 10px; }
+  body.guest-page:not([data-guest-joined="true"]) .page-shell.guest-shell {
+    padding: 10px 0 calc(24px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(100dvh - 54px);
+  }
+  body.guest-page .guest-join-card { padding: 21px 17px !important; border-radius: 19px !important; }
+  body.guest-page .guest-join-heading h1 { font-size: 1.65rem; }
+  body.guest-page .guest-join-mic { width: 49px; height: 49px; font-size: 1.45rem; }
+  body.guest-page .guest-join-help { font-size: .79rem; margin-bottom: 19px !important; }
+  body.guest-page .guest-join-form { gap: 12px; }
+  body.guest-page .guest-join-field .text-input { font-size: 16px; min-height: 49px; }
+  body.guest-page .guest-join-button { min-height: 49px; font-size: .88rem; }
+  body.guest-page[data-guest-joined="true"] .page-shell.guest-shell {
+    padding-bottom: calc(81px + env(safe-area-inset-bottom)) !important;
+  }
+  body.guest-page .guest-summary-card { padding: 9px 10px !important; }
+  body.guest-page .guest-summary-copy small { display: none; }
+  body.guest-page .guest-summary-icon { width: 32px; height: 32px; }
+  body.guest-page .guest-summary-copy strong { font-size: .86rem; }
+  body.guest-page .guest-summary-meta { gap: 5px; }
+  body.guest-page .session-badge { max-width: 108px; padding: 4px 6px; }
+  body.guest-page .session-badge strong { font-size: .58rem; }
+  body.guest-page .guest-leave-link { font-size: .65rem; }
+  /* A karaoke phone is first a controller; avoid showing the whole app on Join. */
+  body.guest-page .guest-now-playing-card { display: none !important; }
+  body.guest-page .guest-reaction-dock { display: none !important; }
+  body.guest-page[data-guest-section="watch"] .guest-reaction-dock { display: flex !important; }
+  body.guest-page[data-guest-section="watch"]:has(input:focus) .guest-reaction-dock { display: none !important; }
+  body.guest-page .guest-mobile-tabs { width: min(610px, calc(100vw - 16px)); }
+  body.guest-page .guest-tab-btn { min-height: 49px !important; }
+  body.guest-page .guest-tab-btn span { font-size: .69rem !important; }
+  body.guest-page .guest-tab-panel { scroll-margin-top: 56px; }
+  body.guest-page .reserve-card, body.guest-page .queue-panel { padding: 15px 12px; }
+  body.guest-page .reserve-card .section-heading h2 { font-size: 1.09rem; }
+  body.guest-page .search-form .text-input { min-height: 46px; }
+  body.guest-page .search-form .btn { min-height: 46px; padding-inline: 13px; font-size: .8rem; }
+  body.guest-page .search-result-card { grid-template-columns: 88px minmax(0,1fr); padding: 8px; gap: 9px; border-radius: 12px; }
+  body.guest-page .search-thumb { width: 88px; }
+  body.guest-page .search-result-info { min-width: 0; gap: 4px; }
+  body.guest-page .search-result-info > strong { font-size: .76rem; }
+  body.guest-page .search-result-actions { flex-wrap: nowrap; gap: 6px; }
+  body.guest-page .search-result-actions .btn { min-height: 35px; font-size: .68rem; padding: 6px 6px; }
+  body.guest-page .guest-feedback-toast { bottom: calc(75px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 355px) {
+  body.guest-page .topbar .brand span { font-size: .82rem; }
+  body.guest-page .guest-summary-icon { display: none; }
+  body.guest-page .guest-summary-copy strong { font-size: .78rem; }
+  body.guest-page .session-badge { max-width: 88px; }
+  body.guest-page .guest-tab-btn span { font-size: .61rem !important; }
+  body.guest-page .search-result-card { grid-template-columns: 75px minmax(0,1fr); }
+  body.guest-page .search-thumb { width: 75px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.guest-page .guest-join-card, body.guest-page .guest-tab-panel { animation: none !important; }
+}
+/* Keep the same simple one-section-at-a-time workflow on tablets/desktops. */
+body.guest-page .guest-mobile-tabs {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px; margin-block: 2px; padding: 6px;
+  border: 1px solid var(--guest-border); border-radius: 15px;
+  background: var(--guest-panel-a);
+}
+body.guest-page .guest-tab-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 43px; padding: 8px 5px; }
+body.guest-page .guest-tab-panel { display: none; }
+body.guest-page .guest-tab-panel.is-active { display: block; }
+body.guest-page .guest-tab-count[data-empty="true"] { display: none !important; }
+body.guest-page .watch-sync-chip { display: none !important; }
+body.guest-page .playback-chip[data-state="idle"] { display: none !important; }
+@media (max-width: 620px) {
+  body.guest-page .guest-mobile-tabs { margin: 0; }
+  body.guest-page .guest-tab-btn { flex-direction: column; gap: 2px; }
+}
+/* Stacked labels (older small-screen rules used a two-column form). */
+body.guest-page .guest-join-field { grid-template-columns: minmax(0,1fr) !important; }
+@media (max-width: 620px) {
+  body.guest-page .search-form .text-input,
+  body.guest-page .manual-reserve .text-input,
+  body.guest-page .guest-search-extra .text-input { font-size: 16px !important; }
+}

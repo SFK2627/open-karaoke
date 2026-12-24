@@ -8704,3 +8704,114 @@ body.tv-mode:not(.tv-full-mode) #nowPlayingSinger.tv-marquee-text {
 @media (prefers-reduced-motion: reduce) {
   .host-page .player-idle-qr { animation: none !important; }
 }
+
+/* ================================================================
+   SMART TV REMOTE v1 · local UI only (no changes to playback/RTDB)
+   ================================================================ */
+.tv-remote-overlay[hidden], .tv-pin-keypad[hidden] { display: none !important; }
+.tv-remote-overlay {
+  position: fixed;
+  z-index: 2100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 3vw, 40px);
+  background: rgba(2, 5, 16, .87);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+}
+.tv-remote-panel {
+  box-sizing: border-box;
+  width: min(860px, 95vw);
+  max-height: min(94dvh, 960px);
+  overflow-y: auto;
+  border: 1px solid rgba(126, 169, 255, .38);
+  border-radius: 24px;
+  padding: clamp(16px, 2.4vmin, 30px);
+  background: linear-gradient(160deg, #17223e 0%, #090e1d 78%);
+  box-shadow: 0 28px 100px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.07);
+  color: #f6f8ff;
+}
+.tv-remote-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.tv-remote-head h2 { margin: 4px 0; font-size: clamp(1.35rem, 3vmin, 2.2rem); letter-spacing: -.035em; }
+.tv-remote-head .eyebrow { margin: 0; color: #aebefc; }
+.tv-remote-subtitle { margin: 6px 0 0; color: #bfc9e5; font-size: clamp(.78rem, 1.5vmin, 1rem); }
+.tv-remote-close {
+  flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.18); background: #202c4c; color: #fff;
+  font-size: 1.25rem; cursor: pointer;
+}
+.tv-remote-category { margin: 18px 0 10px; font-size: .77rem; font-weight: 900; letter-spacing: .16em; color: #adbbeb; }
+.tv-remote-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tv-remote-grid-small { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tv-remote-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; min-width: 0; min-height: clamp(110px, 14vh, 150px);
+  padding: 10px 7px; border-radius: 16px; color: #f8f9ff;
+  border: 1px solid rgba(160,180,250,.24);
+  background: linear-gradient(150deg, rgba(55, 74, 123, .52), rgba(20,28,51,.89));
+  font: inherit; cursor: pointer; text-align: center;
+}
+.tv-remote-tile strong { font-size: clamp(.76rem, 1.65vmin, 1.1rem); line-height: 1.25; }
+.tv-remote-tile small { font-size: clamp(.67rem, 1.15vmin, .82rem); color: #bdc8e5; line-height: 1.3; }
+.tv-remote-symbol { font-size: clamp(1.4rem, 3.6vmin, 2.15rem); line-height: 1.3; }
+.tv-remote-tile[aria-pressed="true"] { background: linear-gradient(145deg, #243d75, #182647); border-color: rgba(110, 195, 255, .65); }
+.tv-remote-footer { color: #b5c2df; font-size: .8rem; text-align: center; margin: 17px 0 0; line-height: 1.5; }
+body.tv-remote-active button:focus,
+body.tv-remote-active a:focus,
+body.tv-remote-active input:focus,
+body.tv-remote-active select:focus,
+body.tv-remote-active [tabindex="0"]:focus,
+.tv-remote-tile:focus,
+.tv-remote-close:focus,
+.tv-qr-close:focus {
+  outline: 4px solid #facc15 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 7px rgba(250,204,21,.23), 0 0 26px rgba(250,204,21,.35) !important;
+  position: relative;
+  z-index: 4;
+}
+body.tv-remote-active .tv-remote-tile:focus {
+  transform: scale(1.035);
+  border-color: #ffe879;
+  background: linear-gradient(145deg, #364c85, #1d2b50);
+}
+/* Host PIN can be created/unlocked without the TV's software keyboard. */
+.tv-pin-toggle { margin: 8px 0 4px; min-height: 44px; width: 100%; }
+.tv-pin-keypad {
+  border: 1px solid rgba(127,163,255,.32); border-radius: 18px;
+  padding: 12px; margin: 4px 0 12px;
+  background: rgba(17, 29, 58, .7);
+}
+.tv-pin-help, .tv-pin-count { margin: 4px 0 10px; color: #d1dcfa; text-align: center; font-size: .8rem; line-height: 1.4; }
+.tv-pin-keys { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+.tv-pin-keys button {
+  min-height: clamp(46px, 7vh, 67px); border-radius: 11px;
+  border: 1px solid rgba(180,199,255,.3);
+  background: #263556; color: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer;
+}
+.tv-pin-keys [data-pin-key="clear"], .tv-pin-keys [data-pin-key="backspace"] { font-size: .95rem; }
+.tv-pin-count { margin: 10px 0 0; }
+body.tv-mode .tv-remote-trigger { flex: 0 0 auto; }
+/* Keep remote opening visible at Full Video sizes as well. */
+body.tv-mode.tv-full-mode #tvRemoteMenuBtn { display: inline-flex !important; }
+@media (max-width: 680px), (max-height: 580px) {
+  .tv-remote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tv-remote-grid-small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tv-remote-tile { min-height: 88px; }
+  .tv-remote-panel { max-height: 94dvh; border-radius: 16px; }
+  .tv-remote-category { margin-top: 12px; margin-bottom: 6px; }
+  .tv-remote-footer { margin-top: 9px; }
+}
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .tv-remote-panel { width: min(1160px, 92vw); max-height: 90dvh; padding: 38px; }
+  .tv-remote-tile { min-height: 165px; }
+  .tv-remote-tile strong { font-size: 1.2rem; }
+  .tv-remote-tile small { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tv-remote-active .tv-remote-tile:focus { transform: none; }
+}

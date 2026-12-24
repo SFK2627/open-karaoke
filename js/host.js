@@ -11,6 +11,7 @@ import {
   runTransaction
 } from "./firebase.js";
 import { renderQrCode } from "./qr.js";
+import { createTvRemoteControls } from "./tv-remote.js";
 import {
   sortQueueEntries,
   sortFinishedEntries,
@@ -54,6 +55,7 @@ const tvThemeSelect = document.querySelector("#tvThemeSelect");
 const tvThemeQuickSelect = document.querySelector("#tvThemeQuickSelect");
 const fullscreenBtn = document.querySelector("#fullscreenBtn");
 const fullModeBtn = document.querySelector("#fullModeBtn");
+const remoteMenuBtn = document.querySelector("#remoteMenuBtn");
 const scoringToggleBtn = document.querySelector("#scoringToggleBtn");
 const tvFullToggleBtn = document.querySelector("#tvFullToggleBtn");
 const tvFullNowTitle = document.querySelector("#tvFullNowTitle");
@@ -111,6 +113,7 @@ const tvScoreSinger = document.querySelector("#tvScoreSinger");
 let db;
 let user;
 let activeSessionId = null;
+let remoteControls = null;
 const TV_THEME_IDS = new Set(["classic", "neon", "studio", "disco", "ocean", "christmas", "spider", "gold", "pink", "minimal", "maximal", "futuristic", "vector", "collage", "retro", "cyberpunk", "popart", "glass", "clay", "pixel", "editorial", "y2k", "swiss", "surreal", "bohemian", "victorian", "graffiti", "aurora", "handwritten"]);
 let activeTvTheme = "classic";
 let tvThemeTransitionTimer = null;
@@ -1747,6 +1750,9 @@ async function showSession(sessionId) {
   createPanel.hidden = true;
   unlockPanel.hidden = true;
   sessionPanel.hidden = false;
+  remoteControls?.closePinKeypad();
+  if (remoteMenuBtn) remoteMenuBtn.hidden = false;
+  remoteControls?.sync();
   renderIdleReservationScreen();
   fullscreenBtn.hidden = false;
   if (fullModeBtn) fullModeBtn.hidden = false;
@@ -1771,6 +1777,8 @@ function showUnlock(sessionId, migration = false) {
   createPanel.hidden = true;
   sessionPanel.hidden = true;
   fullscreenBtn.hidden = true;
+  if (remoteMenuBtn) remoteMenuBtn.hidden = true;
+  remoteControls?.closeMenu({ restore: false });
   if (fullModeBtn) fullModeBtn.hidden = true;
   if (scoringToggleBtn) scoringToggleBtn.hidden = true;
   unlockPanel.hidden = false;
@@ -1781,13 +1789,16 @@ function showUnlock(sessionId, migration = false) {
       ? "This room was created before Host PIN protection was added. Enter a new 4-8 digit PIN to protect and recover it."
       : ""
   );
-  window.setTimeout(() => unlockPinInput.focus(), 50);
+  window.setTimeout(() => {
+    if (remoteControls?.isTvDevice) remoteControls.showPinKeypad("unlock");
+    else unlockPinInput.focus();
+  }, 50);
 }
 
 // Keep presentation shortcuts in the Host document, not the YouTube iframe.
 // Cross-origin iframes do not forward keyboard events to the parent page.
 function focusTvShortcuts() {
-  if (!document.body.classList.contains("tv-mode")) return;
+  if (!document.body.classList.contains("tv-mode") || remoteControls?.isMenuOpen) return;
   document.body.tabIndex = -1;
   try { document.body.focus({ preventScroll: true }); } catch {}
 }
@@ -1802,6 +1813,7 @@ function setQrOverlay(open) {
   } else {
     focusTvShortcuts();
   }
+  remoteControls?.sync();
 }
 
 function toggleQrOverlay() {
@@ -1819,6 +1831,7 @@ function setFullModeEnabled(enabled) {
     if (label) label.textContent = active ? "TV View" : "Full";
   }
   scheduleTvMarqueeRefresh();
+  remoteControls?.sync();
   // Rebuild the queue when toggling views: normal TV uses 7 entries,
   // Full Mode can rotate up to 15 without affecting playback or ordering.
   renderTvQueueStrip();
@@ -1858,6 +1871,7 @@ async function exitTvMode() {
   document.body.removeAttribute("tabindex");
   scheduleTvMarqueeRefresh();
   fullscreenBtn.textContent = "📺 TV Mode";
+  remoteControls?.sync();
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
   } catch {}
@@ -2246,6 +2260,7 @@ document.addEventListener("fullscreenchange", () => {
     focusTvShortcuts();
   }
   scheduleTvMarqueeRefresh();
+  remoteControls?.sync();
 });
 
 window.addEventListener("resize", scheduleTvMarqueeRefresh);
@@ -2299,13 +2314,13 @@ document.addEventListener("keydown", event => {
     return;
   }
 
-  if (key === "n" || event.key === "ArrowRight") {
+  if (key === "n") {
     event.preventDefault();
     advanceToNext("skipped").catch(error => console.error(error));
     return;
   }
 
-  if (key === "p" || event.key === "ArrowLeft") {
+  if (key === "p") {
     event.preventDefault();
     playPrevious().catch(error => console.error(error));
     return;
@@ -2320,6 +2335,46 @@ document.addEventListener("keydown", event => {
   if (key === "f") {
     event.preventDefault();
     toggleTvMode().catch(error => console.error(error));
+  }
+});
+
+// TV remote actions delegate to the same functions used by computer buttons.
+// This does NOT create a second playback or RTDB synchronization system.
+remoteControls = createTvRemoteControls({
+  isSessionReady: () => Boolean(activeSessionId && !sessionPanel.hidden && unlockPanel.hidden),
+  isPlaying: () => currentSong?.playbackState === "playing",
+  getThemeLabel: () => tvThemeSelect?.selectedOptions?.[0]?.textContent || activeTvTheme,
+  toggleQr: () => toggleQrOverlay(),
+  closeQr: () => setQrOverlay(false),
+  enterTv: async () => {
+    if (!document.body.classList.contains("tv-mode")) await enterTvMode();
+    else setFullModeEnabled(false);
+  },
+  enterFull: async () => {
+    if (!document.body.classList.contains("tv-mode")) await enterTvMode({ full: true });
+    else setFullModeEnabled(true);
+  },
+  enterNormal: async () => {
+    if (document.body.classList.contains("tv-mode")) await exitTvMode();
+  },
+  togglePlayback: async () => {
+    if (currentSong?.playbackState === "playing") await pauseCurrent();
+    else await startOrResume();
+  },
+  previous: () => playPrevious(),
+  next: () => advanceToNext("skipped"),
+  cycleTheme: async () => {
+    const options = Array.from(tvThemeSelect.options);
+    const current = options.findIndex(option => option.value === activeTvTheme);
+    tvThemeSelect.value = options[(current + 1) % options.length].value;
+    await saveTvThemeFromControl(tvThemeSelect);
+  },
+  showQueue: async () => {
+    if (document.body.classList.contains("tv-mode")) await exitTvMode();
+    const queuePanel = document.querySelector(".host-queue-panel");
+    queuePanel?.scrollIntoView({ behavior: "auto", block: "start" });
+    const button = queuePanel?.querySelector("button:not([disabled])");
+    button?.focus({ preventScroll: true });
   }
 });
 

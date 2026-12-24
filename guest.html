@@ -6,47 +6,49 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0b1020">
   <title>Open Karaoke - Guest</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261108-qr-rail">
+  <link rel="stylesheet" href="./css/style.css?v=20261224-smarttv-v1">
+  <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
     <a class="brand" href="./index.html">🎤 <span>Open Karaoke</span></a>
-    <div class="guest-topbar-actions">
-      <span class="guest-theme-badge" id="guestThemeBadge">Classic Videoke</span>
-      <div class="status-pill guest-status-pill" id="connectionStatus" data-state="loading">…</div>
-    </div>
+    <span class="guest-page-name">Guest</span>
   </header>
 
+  <span class="guest-visually-hidden" id="connectionStatus" role="status" aria-live="polite">Connecting</span>
   <main class="page-shell guest-shell">
     <section class="panel guest-join-card" id="joinPanel">
       <div class="guest-join-heading">
         <div>
-          <p class="eyebrow">GUEST CONTROLLER</p>
-          <h1>Join Karaoke</h1>
+          <p class="eyebrow">LET'S KARAOKE</p>
+          <h1>Ready to sing?</h1>
         </div>
         <span class="guest-join-mic" aria-hidden="true">🎤</span>
       </div>
-      <p class="muted guest-join-help">Scan QR? Your room code is already filled in.</p>
+      <p class="muted guest-join-help">Enter your name, then you're in!</p>
 
       <div class="notice warning" id="configWarning" hidden>
-        Firebase is not configured yet. The host must finish the Firebase setup first.
+        This room is unavailable right now. Ask your host for help.
       </div>
 
       <form id="joinForm" class="stack-form guest-join-form">
-        <div class="guest-join-field">
-          <label class="field-label" for="sessionInput">Room</label>
-          <input id="sessionInput" class="text-input uppercase" maxlength="16" autocomplete="off" placeholder="KARAOKE-AB12CD" required>
+        <div class="guest-selected-room" id="guestSelectedRoom" hidden>
+          <span class="guest-selected-room-icon" aria-hidden="true">✓</span>
+          <div class="guest-selected-room-copy"><small>Room ready</small><strong id="guestSelectedRoomCode"></strong></div>
+          <button type="button" class="guest-change-room" id="guestChangeRoom">Change</button>
         </div>
-
-        <div class="guest-join-field">
-          <label class="field-label" for="nameInput">Singer name</label>
-          <input id="nameInput" class="text-input" maxlength="30" autocomplete="nickname" placeholder="Your name" required>
+        <div class="guest-join-field" id="guestRoomField">
+          <label class="field-label" for="sessionInput">Room code</label>
+          <input id="sessionInput" class="text-input uppercase" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="KARAOKE-AB12CD" required>
         </div>
-
-        <button class="btn btn-primary guest-join-button" type="submit">Join Session</button>
+        <div class="guest-join-field guest-name-field">
+          <label class="field-label" for="nameInput">Your name</label>
+          <input id="nameInput" class="text-input" maxlength="30" autocomplete="nickname" placeholder="What should we call you?" required>
+        </div>
+        <button class="btn btn-primary guest-join-button" type="submit" id="joinButton">Join Session <span aria-hidden="true">→</span></button>
       </form>
       <p class="form-message" id="guestMessage" aria-live="polite"></p>
-      <p class="guest-rejoin-hint" id="guestRejoinHint" hidden>Welcome back! Your previous room and singer name have been restored. Tap Join to reconnect.</p>
+      <p class="guest-rejoin-hint" id="guestRejoinHint" hidden>Welcome back! Tap Join Session to continue.</p>
     </section>
 
     <section class="guest-room" id="roomPanel" hidden>
@@ -54,14 +56,15 @@
         <div class="guest-summary-main">
           <span class="guest-summary-icon" aria-hidden="true">🎤</span>
           <div class="guest-summary-copy">
-            <span class="guest-summary-label">Singer</span>
-            <strong>Hello, <span id="displayName">Guest</span>!</strong>
+            <strong>Hi, <span id="displayName">Guest</span>!</strong>
+            <small>Pick a song and enjoy.</small>
           </div>
         </div>
         <div class="guest-summary-meta">
           <div class="session-badge"><span>Room</span> <strong id="displaySession">—</strong></div>
-          <div class="guest-mini-stat"><span>Host</span><strong id="roomHostStatus">Checking…</strong></div>
-          <div class="guest-mini-stat"><span>Guests</span><strong id="roomGuestCount">—</strong></div>
+          <div class="guest-mini-stat" hidden><span>Host</span><strong id="roomHostStatus">Checking…</strong></div>
+          <div class="guest-mini-stat" hidden><span>Guests</span><strong id="roomGuestCount">—</strong></div>
+          <button class="guest-leave-link" id="leaveBtn" type="button">Leave</button>
         </div>
       </article>
 
@@ -99,16 +102,16 @@
       </div>
 
       <nav class="guest-mobile-tabs" id="guestMobileTabs" aria-label="Guest controller sections">
-        <button class="guest-tab-btn is-active" type="button" data-guest-tab="watch">▶ <span>Watch</span></button>
-        <button class="guest-tab-btn" type="button" data-guest-tab="search">🔎 <span>Search</span></button>
+        <button class="guest-tab-btn" type="button" data-guest-tab="watch">▶ <span>Watch</span></button>
+        <button class="guest-tab-btn is-active" type="button" data-guest-tab="search">🔎 <span>Search</span></button>
         <button class="guest-tab-btn" type="button" data-guest-tab="queue">≡ <span>Queue</span><b class="guest-tab-count" id="queueTabBadge" aria-label="0 songs in queue">0</b></button>
         <button class="guest-tab-btn" type="button" data-guest-tab="mine">♪ <span>My Songs</span><b class="guest-tab-count" id="mySongsTabBadge" aria-label="0 of your songs">0</b></button>
       </nav>
 
-      <article class="panel guest-watch-panel guest-tab-panel is-active" data-guest-panel="watch">
+      <article class="panel guest-watch-panel guest-tab-panel" data-guest-panel="watch">
         <div class="section-heading guest-watch-heading">
           <div>
-            <p class="eyebrow">LIVE KARAOKE DISPLAY</p>
+            <p class="eyebrow">WATCH LIVE</p>
             <h2 id="watchTitle">Waiting for a song…</h2>
           </div>
           <span class="watch-sync-chip" id="watchSyncState" data-state="idle">WAITING</span>
@@ -154,50 +157,54 @@
           <button class="btn btn-danger guest-own-control-btn" id="watchSkipBtn" type="button">⏭ Skip My Song</button>
         </div>
 
-        <p class="mini-note guest-watch-note">Synced video is muted on this phone to prevent echo. The TV remains the room audio source.</p>
+        <p class="mini-note guest-watch-note">Sound plays on the TV. Your phone video is muted.</p>
       </article>
 
       <article class="panel reserve-card guest-tab-panel" data-guest-panel="search">
         <div class="section-heading mobile-stack-heading">
           <div>
-            <p class="eyebrow">FIND A KARAOKE SONG</p>
-            <h2>YouTube Search</h2>
+            <h2>Find your song</h2>
           </div>
           <span class="lock-chip" id="reservationState" data-locked="false">Open</span>
         </div>
 
         <div class="notice warning" id="reservationLockedNotice" hidden>
-          🔒 Reservations are temporarily closed by the Host. You can still search and view the queue.
+          🔒 The host has paused song requests. You can still browse songs.
         </div>
 
         <div class="notice warning" id="youtubeSearchWarning" hidden>
-          YouTube Search is not configured yet. You can still reserve using a YouTube link below.
+          Search isn't available right now. You can still add a YouTube link below.
         </div>
 
         <form id="searchForm" class="search-form">
-          <input id="searchInput" class="text-input" maxlength="100" autocomplete="off" placeholder="BINI Pantropiko karaoke" aria-label="Search YouTube">
-          <button class="btn btn-primary" id="searchBtn" type="submit">🔎 Search</button>
+          <input id="searchInput" class="text-input" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Song title or artist" aria-label="Song title or artist">
+          <button class="btn btn-primary" id="searchBtn" type="submit">Search</button>
         </form>
-        <div class="guest-recent-searches" id="guestRecentSearches" hidden aria-label="Recent searches"></div>
-        <div class="guest-dedication-compose">
-          <label class="field-label" for="dedicationInput">💬 Song dedication <span>optional</span></label>
-          <input id="dedicationInput" class="text-input" maxlength="80" autocomplete="off" placeholder="Example: For Mama ❤️">
-          <small>Shown briefly on the TV when your song starts.</small>
-        </div>
-        <p class="mini-note">Search runs only when you tap Search to reduce free API usage.</p>
+        <details class="guest-search-history" id="guestSearchHistory" hidden>
+          <summary>↶ Recent searches</summary>
+          <div class="guest-recent-searches" id="guestRecentSearches" aria-label="Recent searches"></div>
+        </details>
+        <details class="guest-search-extra guest-dedication-details">
+          <summary>💌 Add a dedication <span>(optional)</span></summary>
+          <div class="guest-dedication-compose">
+            <label class="field-label" for="dedicationInput">Message for the TV</label>
+            <input id="dedicationInput" class="text-input" maxlength="80" autocomplete="off" placeholder="For Mama ❤️">
+          </div>
+        </details>
         <p class="form-message" id="searchMessage" aria-live="polite"></p>
-        <div id="searchResults" class="search-results empty-state">Search for a karaoke song.</div>
+        <div id="searchResults" class="search-results empty-state">Search for a karaoke song to get started.</div>
+
 
         <details class="manual-reserve">
-          <summary>Have a YouTube link already?</summary>
+          <summary>🔗 Add a song from a YouTube link</summary>
           <form id="reserveForm" class="stack-form manual-reserve-form">
-            <label class="field-label" for="songTitleInput">Song Title</label>
+            <label class="field-label" for="songTitleInput">Song title</label>
             <input id="songTitleInput" class="text-input" maxlength="120" placeholder="Example: Pantropiko Karaoke" required>
 
-            <label class="field-label" for="youtubeInput">YouTube Link or Video ID</label>
+            <label class="field-label" for="youtubeInput">YouTube link</label>
             <input id="youtubeInput" class="text-input" maxlength="300" inputmode="url" placeholder="https://youtu.be/..." required>
 
-            <button class="btn btn-secondary btn-large full-width" id="reserveBtn" type="submit">＋ Reserve From Link</button>
+            <button class="btn btn-secondary btn-large full-width" id="reserveBtn" type="submit">Add to Queue</button>
           </form>
         </details>
         <p class="form-message" id="reserveMessage" aria-live="polite"></p>
@@ -206,8 +213,7 @@
       <article class="panel queue-panel guest-tab-panel" data-guest-panel="queue">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">SHARED QUEUE</p>
-            <h2>Up Next</h2>
+            <h2>Song Queue</h2>
           </div>
           <span class="queue-count" id="queueCount">0 songs</span>
         </div>
@@ -217,14 +223,12 @@
       <article class="panel queue-panel guest-tab-panel" data-guest-panel="mine">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">YOUR RESERVATIONS</p>
             <h2>My Songs</h2>
           </div>
         </div>
         <div id="mySongs" class="song-list empty-state">You have no waiting songs.</div>
       </article>
 
-      <button class="btn btn-danger guest-leave-btn" id="leaveBtn">Leave Session</button>
     </section>
   </main>
 
@@ -261,6 +265,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261108-queue-quota"></script>
+  <script type="module" src="./js/guest.js?v=20261224-guest-v2"></script>
 </body>
 </html>
