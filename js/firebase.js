@@ -16,7 +16,14 @@ import {
   onValue,
   onDisconnect,
   serverTimestamp,
-  runTransaction
+  runTransaction,
+  push,
+  query,
+  orderByChild,
+  limitToLast,
+  limitToFirst,
+  endAt,
+  onChildAdded
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -76,5 +83,12 @@ export {
   onValue,
   onDisconnect,
   serverTimestamp,
-  runTransaction
+  runTransaction,
+  push,
+  query,
+  orderByChild,
+  limitToLast,
+  limitToFirst,
+  endAt,
+  onChildAdded
 };

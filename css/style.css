@@ -7406,7 +7406,7 @@ body.tv-mode .tv-reaction-layer { position:absolute; inset:0; z-index:9; overflo
 body:not(.tv-mode) .tv-reaction-layer { display:none !important; }
 body.tv-mode .tv-floating-reaction {
   position:absolute; left:var(--reaction-x); bottom:-70px; display:grid; justify-items:center; gap:2px;
-  transform:translateX(-50%); animation:tvReactionFly var(--reaction-duration,2.8s) cubic-bezier(.19,.76,.25,1) forwards;
+  transform:translateX(-50%); animation:tvReactionFly var(--reaction-duration,2.8s) cubic-bezier(.19,.76,.25,1) var(--reaction-delay,0s) forwards;
   filter:drop-shadow(0 8px 12px rgba(0,0,0,.45)); will-change:transform,opacity;
 }
 body.tv-mode .tv-floating-reaction b { font-size:clamp(2rem,4.4vw,4.5rem); line-height:1; }
@@ -8814,4 +8814,35 @@ body.tv-mode.tv-full-mode #tvRemoteMenuBtn { display: inline-flex !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.tv-remote-active .tv-remote-tile:focus { transform: none; }
+}
+
+/* V3 LIVE REACTIONS: GPU-friendly emojis, many simultaneous guest taps. */
+body.guest-page .guest-reaction-btn {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+  isolation: isolate;
+}
+body.guest-page .guest-reaction-tap-bubble {
+  position: absolute;
+  inset: -8px auto auto 50%;
+  pointer-events: none;
+  z-index: 5;
+  font-size: 1.18rem;
+  transform: translate(-50%, 0);
+  animation: guestReactionTapFly .75s ease-out both;
+  will-change: transform, opacity;
+}
+@keyframes guestReactionTapFly {
+  0% { transform: translate(-50%, 0) scale(.8); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tap-drift, 0px)), -55px) scale(1.2); opacity: 0; }
+}
+body.tv-mode .tv-floating-reaction { contain: layout style; }
+@media (prefers-reduced-motion: reduce) {
+  body.guest-page .guest-reaction-tap-bubble { animation-duration: .15s !important; }
+  body.tv-mode .tv-floating-reaction { animation-duration: .9s !important; }
 }

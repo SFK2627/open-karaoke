@@ -8,8 +8,14 @@ import {
   update,
   remove,
   serverTimestamp,
-  runTransaction
-} from "./firebase.js";
+  runTransaction,
+  query,
+  orderByChild,
+  limitToLast,
+  limitToFirst,
+  endAt,
+  onChildAdded
+} from "./firebase.js?v=20261224-live-reactions-v3";
 import { renderQrCode } from "./qr.js";
 import { createTvRemoteControls } from "./tv-remote.js";
 import {
@@ -137,7 +143,13 @@ let unsubscribeControlRequests = null;
 let unsubscribeReactions = null;
 let processingSingerControls = false;
 const handledSingerRequestIds = new Set();
-const seenReactionNonces = new Set();
+const seenReactionEventIds = new Set();
+let reactionCleanupTimer = null;
+let reactionCleanupRunning = false;
+let reactionWatchedSessionId = null;
+const REACTION_LISTENER_WINDOW = 500;
+const REACTION_VISIBLE_MAX = 115;
+const REACTION_CLEANUP_AFTER_MS = 90000;
 let dedicationOverlayTimer = null;
 let lastDedicationSongId = null;
 // Song introductions are visual-only: no Firebase writes, playback commands or
@@ -729,39 +741,68 @@ function showTvReaction(reaction) {
   if (!tvReactionLayer || !document.body.classList.contains("tv-mode")) return;
   const emoji = String(reaction?.emoji || "");
   if (!["👏", "❤️", "🔥", "🎤", "😂"].includes(emoji)) return;
-  // A single authenticated, rate-limited RTDB reaction produces a visual
-  // cluster. No schema changes or extra writes: multiple guests can overlap.
-  const singerName = String(reaction?.singerName || "Guest");
-  const count = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 5;
-  const clusterX = 13 + Math.random() * 74;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  // Draw immediately, not after five delayed timeouts. Multiple guest events
+  // now overlap naturally; render at most a safe number of live DOM elements.
+  const count = reducedMotion ? 1 : 2;
+  const clusterX = 9 + Math.random() * 82;
+  const lifetime = reducedMotion ? 1050 : 3300;
   for (let index = 0; index < count; index += 1) {
-    window.setTimeout(() => {
-      if (!tvReactionLayer || !document.body.classList.contains("tv-mode")) return;
-      const item = document.createElement("span");
-      item.className = "tv-floating-reaction";
-      item.style.setProperty("--reaction-x", `${Math.max(7, Math.min(93, clusterX + (Math.random() - .5) * 18))}%`);
-      item.style.setProperty("--reaction-shift", `${Math.round((Math.random() - .5) * 170)}px`);
-      item.style.setProperty("--reaction-tilt", `${Math.round((Math.random() - .5) * 36)}deg`);
-      item.style.setProperty("--reaction-duration", `${(2.6 + Math.random() * 1.1).toFixed(2)}s`);
-      // Show the singer label only on the first emoji to avoid visual clutter.
-      item.innerHTML = `<b>${escapeHtml(emoji)}</b>${index === 0 ? `<small>${escapeHtml(singerName)}</small>` : ""}`;
-      tvReactionLayer.appendChild(item);
-      while (tvReactionLayer.children.length > 35) tvReactionLayer.firstElementChild?.remove();
-      window.setTimeout(() => item.remove(), 4100);
-    }, index * 115);
+    const item = document.createElement("span");
+    item.className = "tv-floating-reaction";
+    item.style.setProperty("--reaction-x", `${Math.max(6, Math.min(94, clusterX + (Math.random() - .5) * 18))}%`);
+    item.style.setProperty("--reaction-shift", `${Math.round((Math.random() - .5) * 180)}px`);
+    item.style.setProperty("--reaction-tilt", `${Math.round((Math.random() - .5) * 34)}deg`);
+    item.style.setProperty("--reaction-duration", `${reducedMotion ? 0.9 : (2.3 + Math.random() * .85).toFixed(2)}s`);
+    // Vary initial flight phase so a simultaneous burst spreads vertically
+    // instead of forming one crowded row at the bottom of the TV picture.
+    item.style.setProperty("--reaction-delay", reducedMotion ? "0s" : `-${(Math.random() * .85).toFixed(2)}s`);
+    const glyph = document.createElement("b");
+    glyph.textContent = emoji;
+    item.appendChild(glyph);
+    // Names are intentionally omitted in a rapid burst to avoid clutter and
+    // costly text layout on older Smart TV browsers.
+    tvReactionLayer.appendChild(item);
+    while (tvReactionLayer.children.length > REACTION_VISIBLE_MAX) {
+      tvReactionLayer.firstElementChild?.remove();
+    }
+    item.addEventListener("animationend", () => item.remove(), { once: true });
+    window.setTimeout(() => item.remove(), lifetime);
   }
 }
 
-function processReactionSnapshot(value) {
-  const now = hostServerNowMs();
-  Object.values(value || {}).forEach(reaction => {
-    const nonce = String(reaction?.nonce || "");
-    const createdAt = Number(reaction?.createdAt || 0);
-    if (!nonce || seenReactionNonces.has(nonce)) return;
-    seenReactionNonces.add(nonce);
-    if (createdAt && Math.abs(now - createdAt) <= 6500) showTvReaction(reaction);
-  });
-  if (seenReactionNonces.size > 500) seenReactionNonces.clear();
+function processReactionEvent(snapshot) {
+  const id = snapshot.key;
+  const reaction = snapshot.val();
+  if (!id || seenReactionEventIds.has(id)) return;
+  seenReactionEventIds.add(id);
+  // A reconnect must never replay old emojis repeatedly or leak memory.
+  if (seenReactionEventIds.size > 2500) {
+    seenReactionEventIds.delete(seenReactionEventIds.values().next().value);
+  }
+  const createdAt = Number(reaction?.createdAt || 0);
+  const age = hostServerNowMs() - createdAt;
+  if (createdAt && age >= -3000 && age <= 12000) showTvReaction(reaction);
+}
+
+async function cleanupOldReactionEvents(sessionId) {
+  if (!db || activeSessionId !== sessionId || reactionCleanupRunning) return;
+  reactionCleanupRunning = true;
+  try {
+    const path = `sessions/${sessionId}/reactions`;
+    const expired = query(ref(db, path), orderByChild("createdAt"),
+      endAt(hostServerNowMs() - REACTION_CLEANUP_AFTER_MS), limitToFirst(500));
+    const snapshot = await get(expired);
+    const patch = {};
+    snapshot.forEach(child => { patch[child.key] = null; });
+    if (Object.keys(patch).length && activeSessionId === sessionId) {
+      await update(ref(db, path), patch);
+    }
+  } catch (error) {
+    console.debug("Old reaction cleanup skipped:", error?.message || error);
+  } finally {
+    reactionCleanupRunning = false;
+  }
 }
 
 function showDedicationForSong(song) {
@@ -1365,9 +1406,18 @@ function watchSingerControls(sessionId) {
 
 function watchReactions(sessionId) {
   unsubscribeReactions?.();
-  unsubscribeReactions = onValue(ref(db, `sessions/${sessionId}/reactions`), snapshot => {
-    processReactionSnapshot(snapshot.val());
-  }, error => console.debug("Reaction listener paused:", error?.message || error));
+  window.clearInterval(reactionCleanupTimer);
+  if (reactionWatchedSessionId !== sessionId) seenReactionEventIds.clear();
+  reactionWatchedSessionId = sessionId;
+  // Only the latest events are subscribed to, and each is rendered once.
+  // onValue over the entire reactions tree previously retransmitted all taps.
+  const liveEvents = query(ref(db, `sessions/${sessionId}/reactions`),
+    orderByChild("createdAt"), limitToLast(REACTION_LISTENER_WINDOW));
+  unsubscribeReactions = onChildAdded(liveEvents, processReactionEvent,
+    error => console.debug("Reaction listener paused:", error?.message || error));
+  reactionCleanupTimer = window.setInterval(() => {
+    cleanupOldReactionEvents(sessionId);
+  }, 20000);
 }
 
 function scheduleAutoStart() {
@@ -1932,6 +1982,8 @@ function unsubscribeRoomListeners() {
   unsubscribeCurrentSong?.();
   unsubscribeControlRequests?.();
   unsubscribeReactions?.();
+  window.clearInterval(reactionCleanupTimer);
+  reactionCleanupTimer = null;
   unsubscribeServerTimeOffset?.();
   unsubscribeGuests = null;
   unsubscribeConnected = null;

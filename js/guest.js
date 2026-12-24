@@ -7,8 +7,9 @@ import {
   remove,
   onValue,
   onDisconnect,
-  serverTimestamp
-} from "./firebase.js";
+  serverTimestamp,
+  push
+} from "./firebase.js?v=20261224-live-reactions-v3";
 import {
   extractYouTubeVideoId,
   youtubeThumbnail,
@@ -232,7 +233,13 @@ let watchLoadStartedAt = 0;
 let watchLastPlayCommandAt = 0;
 let watchLastCorrectionAt = 0;
 let watchAppliedPlaybackRate = 1;
-let lastReactionAt = 0;
+// Keep short bursts fast, but cap sustained writes from a single phone.
+// Each accepted tap creates its own RTDB child, never overwriting another tap.
+const REACTION_BURST_WINDOW_MS = 2500;
+const REACTION_BURST_MAX = 35;
+const REACTION_EMOJIS = new Set(["👏", "❤️", "🔥", "🎤", "😂"]);
+let recentReactionTaps = [];
+let reactionErrorNoticeAt = 0;
 let lastTurnAwareness = "idle";
 let turnAlertTimer = null;
 let queueSnapshotReady = false;
@@ -496,22 +503,39 @@ function updateTurnAwareness() {
   }
 }
 
-async function sendLiveReaction(emoji) {
-  if (!activeSessionId || !db || !user?.uid || !activeName) return;
-  const allowed = new Set(["👏", "❤️", "🔥", "🎤", "😂"]);
-  if (!allowed.has(emoji)) return;
+function sendLiveReaction(emoji) {
+  if (!activeSessionId || !db || !user?.uid || !activeName || roomPanel?.hidden) return null;
+  if (!REACTION_EMOJIS.has(emoji)) return null;
   const now = Date.now();
-  if (now - lastReactionAt < 1200) return false;
-  lastReactionAt = now;
-  const nonce = `${now.toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
-  await set(ref(db, `sessions/${activeSessionId}/reactions/${user.uid}`), {
+  recentReactionTaps = recentReactionTaps.filter(time => now - time < REACTION_BURST_WINDOW_MS);
+  if (recentReactionTaps.length >= REACTION_BURST_MAX) return null;
+  recentReactionTaps.push(now);
+
+  // Firebase push IDs are unique across phones and rapid clicks. No lost taps
+  // from concurrent writes to the same guest's old /reactions/$uid record.
+  const eventRef = push(ref(db, `sessions/${activeSessionId}/reactions`));
+  return set(eventRef, {
     emoji,
     guestId: user.uid,
     singerName: activeName,
-    nonce,
     createdAt: serverTimestamp()
   });
-  return true;
+}
+
+function animateGuestReactionTap(button, emoji) {
+  if (!button) return;
+  // Optimistic, local visual feedback: never wait for the network round trip.
+  const bubble = document.createElement("span");
+  bubble.className = "guest-reaction-tap-bubble";
+  bubble.textContent = emoji;
+  bubble.setAttribute("aria-hidden", "true");
+  bubble.style.setProperty("--tap-drift", `${Math.round((Math.random() - .5) * 48)}px`);
+  button.appendChild(bubble);
+  while (button.querySelectorAll(".guest-reaction-tap-bubble").length > 8) {
+    button.querySelector(".guest-reaction-tap-bubble")?.remove();
+  }
+  bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+  window.setTimeout(() => bubble.remove(), 1000);
 }
 
 function renderQueue() {
@@ -1238,6 +1262,7 @@ async function joinSession(sessionId, singerName) {
   activeSessionId = sessionId;
   activeName = singerName;
   activeJoinedAt = previousJoinedAt;
+  recentReactionTaps = [];
   guestRef = thisGuestRef;
 
   restartRoomListeners();
@@ -1647,13 +1672,19 @@ document.addEventListener("fullscreenchange", () => {
 guestReactionDock?.addEventListener("click", event => {
   const button = event.target.closest("[data-reaction]");
   if (!button) return;
-  sendLiveReaction(button.dataset.reaction).then(sent => {
-    if (!sent) return;
-    button.classList.remove("is-popped");
-    void button.offsetWidth;
-    button.classList.add("is-popped");
-    window.setTimeout(() => button.classList.remove("is-popped"), 300);
-  }).catch(error => console.debug("Reaction skipped:", error?.message || error));
+  let request;
+  try { request = sendLiveReaction(button.dataset.reaction); }
+  catch (error) { console.warn("Reaction couldn't start:", error); return; }
+  if (!request) return;
+  animateGuestReactionTap(button, button.dataset.reaction);
+  request.catch(error => {
+    console.debug("Reaction couldn't be sent:", error?.message || error);
+    // In particular, the new RTDB rules must be deployed along with V3.
+    if (Date.now() - reactionErrorNoticeAt > 9000) {
+      reactionErrorNoticeAt = Date.now();
+      showGuestToast("Reaction couldn't send. Check your connection or ask the host for help.", { error: true });
+    }
+  });
 });
 
 guestEnableNotifications?.addEventListener("click", async () => {
@@ -1905,6 +1936,7 @@ leaveBtn.addEventListener("click", async () => {
   activeSessionId = null;
   activeName = null;
   activeJoinedAt = null;
+  recentReactionTaps = [];
   guestRef = null;
   currentQueue = [];
   currentSong = null;
