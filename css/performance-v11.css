@@ -1,0 +1,28 @@
+/* Open Karaoke V11: limit continuous GPU work on memory-constrained devices.
+   This file is intentionally small and only activates on the detected device class. */
+html.ok-low-memory body.tv-mode .ambient-glow {
+  animation: none !important;
+  filter: blur(15px);
+  will-change: auto;
+}
+html.ok-low-memory body.tv-mode .player-stage::before {
+  animation: none !important;
+  background-size: 100% 100%;
+}
+html.ok-low-memory body.guest-page .guest-float-backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+html.ok-low-memory body.guest-page .guest-float-panel {
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+html.ok-low-memory body.guest-page .guest-float-icon {
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.7));
+}
+/* Respect explicit accessibility preference, even on powerful devices. */
+@media (prefers-reduced-motion: reduce) {
+  body.tv-mode .ambient-glow, body.tv-mode .player-stage::before {
+    animation: none !important;
+  }
+}

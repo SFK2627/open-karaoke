@@ -1,3 +1,4 @@
+import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
   isFirebaseConfigured,
@@ -31,6 +32,8 @@ function uniqueReservationId(guestId, videoId) {
     : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 14)}`;
   return `${guestId}_${Date.now().toString(36)}_${randomPart}_${videoId}`;
 }
+
+initPerformanceBudget();
 
 const joinPanel = document.querySelector("#joinPanel");
 const roomPanel = document.querySelector("#roomPanel");
@@ -226,6 +229,7 @@ let watchPlayer = null;
 let watchPlayerReady = false;
 let watchLoadedVideoId = null;
 let watchSyncTickTimer = null;
+let watchIdleUnloadTimer = null;
 let watchApplyTimer = null;
 let watchFocusActive = false;
 let watchWakeLock = null;
@@ -347,6 +351,18 @@ function setConnection(isOnline) {
   connectionStatus.dataset.state = isOnline ? "online" : "offline";
 }
 
+function scheduleIdleWatchRelease() {
+  window.clearTimeout(watchIdleUnloadTimer);
+  watchIdleUnloadTimer = null;
+  if (!lowMemoryDevice || !watchPlayer || watchFocusActive) return;
+  watchIdleUnloadTimer = window.setTimeout(() => {
+    watchIdleUnloadTimer = null;
+    if (!activeSessionId || watchFocusActive || document.body.dataset.guestSection === "watch") return;
+    rebuildWatchPlayer({ preserveRecoveryCount: false });
+    // A new muted player is created only if the guest returns to Watch.
+  }, 45000);
+}
+
 function setGuestTab(tabName, { scroll = false } = {}) {
   // Guest sections are private until this browser has actually joined a room.
   if (!activeSessionId || document.body.dataset.guestJoined !== "true") return;
@@ -362,10 +378,13 @@ function setGuestTab(tabName, { scroll = false } = {}) {
     panel.classList.toggle("is-active", active);
   });
   if (valid === "watch") {
+    window.clearTimeout(watchIdleUnloadTimer);
+    watchIdleUnloadTimer = null;
     ensureWatchPlayer().then(() => forceWatchResync()).catch(error => console.debug("Watch player init:", error?.message || error));
   } else if (watchPlayerReady && watchPlayer && !watchFocusActive) {
     // Save mobile data/CPU when the guest is using Search/Queue/My Songs.
     try { watchPlayer.pauseVideo?.(); } catch {}
+    scheduleIdleWatchRelease();
   }
   if (scroll && window.matchMedia("(max-width: 620px)").matches) {
     const panel = guestTabPanels.find(item => item.dataset.guestPanel === valid);
@@ -747,6 +766,7 @@ function animateGuestReactionTap(button, emoji) {
 function renderQueue() {
   const waiting = currentQueue.filter(([, item]) => item?.status === "waiting");
   const mine = waiting.filter(([, item]) => item.guestId === user?.uid);
+  const positions = new Map(waiting.map(([id], index) => [id, index + 1]));
   queueCount.textContent = `${waiting.length} ${waiting.length === 1 ? "song" : "songs"}`;
   if (queueTabBadge) {
     queueTabBadge.textContent = String(waiting.length);
@@ -771,7 +791,7 @@ function renderQueue() {
       return `
         <div class="song-item ${isMine ? "is-mine" : ""}">
           <div class="song-position">${index + 1}</div>
-          <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">
+          <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" decoding="async">
           <div class="song-info">
             <strong>${escapeHtml(item.title)}</strong>
             <span>👤 ${escapeHtml(item.singerName)} ${isMine ? '<b class="mine-badge">YOU</b>' : ""}</span>
@@ -787,10 +807,10 @@ function renderQueue() {
   } else {
     mySongs.className = "song-list";
     mySongs.innerHTML = mine.map(([id, item]) => {
-      const overallIndex = waiting.findIndex(([queueId]) => queueId === id) + 1;
+      const overallIndex = positions.get(id) || 0;
       return `
         <div class="song-item my-song-item">
-          <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">
+          <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" decoding="async">
           <div class="song-info">
             <strong>${escapeHtml(item.title)}</strong>
             <span>#${overallIndex} in queue</span>
@@ -926,37 +946,49 @@ function setWatchCatchupRate(signedDrift) {
 
 function setWatchSyncUi(state, text) {
   if (!watchSyncState) return;
-  watchSyncState.dataset.state = state;
-  watchSyncState.textContent = text;
+  if (watchSyncState.dataset.state !== state) watchSyncState.dataset.state = state;
+  if (watchSyncState.textContent !== text) watchSyncState.textContent = text;
 }
 
 function updateWatchSongInfo() {
+  // This runs on the 300ms Watch tick. Avoid repeatedly parsing/replacing
+  // the entire placeholder DOM or resetting unchanged labels each tick.
   const song = currentSong;
+  const setText = (element, value) => {
+    if (element && element.textContent !== value) element.textContent = value;
+  };
+  const setPlaceholder = markup => {
+    if (watchEmpty && watchEmpty.innerHTML !== markup) watchEmpty.innerHTML = markup;
+  };
   if (!song) {
-    if (watchTitle) watchTitle.textContent = "Waiting for a song…";
-    if (watchSinger) watchSinger.textContent = "No singer yet";
-    if (watchRoleChip) { watchRoleChip.textContent = "👀 WATCHING LIVE"; watchRoleChip.dataset.role = "viewer"; }
-    if (watchEmpty) {
-      watchEmpty.hidden = false;
-      watchEmpty.innerHTML = '<span class="guest-watch-empty-icon">🎤</span><strong>Waiting for the Host</strong><small>The karaoke video will appear here automatically.</small>';
+    setText(watchTitle, "Waiting for a song…");
+    setText(watchSinger, "No singer yet");
+    if (watchRoleChip) {
+      setText(watchRoleChip, "👀 WATCHING LIVE");
+      if (watchRoleChip.dataset.role !== "viewer") watchRoleChip.dataset.role = "viewer";
     }
-    if (watchTimeCurrent) watchTimeCurrent.textContent = "0:00";
-    if (watchTimeDuration) watchTimeDuration.textContent = "0:00";
-    if (watchProgressFill) watchProgressFill.style.width = "0%";
+    if (watchEmpty) {
+      if (watchEmpty.hidden) watchEmpty.hidden = false;
+      setPlaceholder('<span class="guest-watch-empty-icon">🎤</span><strong>Waiting for the Host</strong><small>The karaoke video will appear here automatically.</small>');
+    }
+    setText(watchTimeCurrent, "0:00");
+    setText(watchTimeDuration, "0:00");
+    if (watchProgressFill && watchProgressFill.style.width !== "0%") watchProgressFill.style.width = "0%";
     setWatchSyncUi("idle", "WAITING");
     return;
   }
 
-  if (watchTitle) watchTitle.textContent = song.title || "Untitled song";
-  if (watchSinger) watchSinger.textContent = `Reserved by ${song.singerName || "Guest"}`;
+  setText(watchTitle, song.title || "Untitled song");
+  setText(watchSinger, `Reserved by ${song.singerName || "Guest"}`);
   const ownsSong = Boolean(user?.uid && song.guestId === user.uid);
   if (watchRoleChip) {
-    watchRoleChip.textContent = ownsSong ? "🎤 YOUR TURN" : "👀 WATCHING LIVE";
-    watchRoleChip.dataset.role = ownsSong ? "singer" : "viewer";
+    setText(watchRoleChip, ownsSong ? "🎤 YOUR TURN" : "👀 WATCHING LIVE");
+    const role = ownsSong ? "singer" : "viewer";
+    if (watchRoleChip.dataset.role !== role) watchRoleChip.dataset.role = role;
   }
   if (watchEmpty && (!watchPlayerReady || watchLoadedVideoId !== song.youtubeVideoId)) {
-    watchEmpty.hidden = false;
-    watchEmpty.innerHTML = '<span class="guest-watch-empty-icon">↻</span><strong>Syncing live display…</strong><small>Matching this phone to the karaoke TV.</small>';
+    if (watchEmpty.hidden) watchEmpty.hidden = false;
+    setPlaceholder('<span class="guest-watch-empty-icon">↻</span><strong>Syncing live display…</strong><small>Matching this phone to the karaoke TV.</small>');
   }
 }
 
@@ -1092,6 +1124,12 @@ async function ensureWatchPlayer() {
       watchLastLoadAttemptAt = Date.now();
       watchLoadStartedAt = Date.now();
     }
+    // If a slow YouTube load completes after the guest has left Watch,
+    // still release its iframe after the idle grace period on small devices.
+    if (lowMemoryDevice && activeSessionId &&
+      document.body.dataset.guestSection !== "watch" && !watchFocusActive) {
+      scheduleIdleWatchRelease();
+    }
   } catch (error) {
     console.error("Guest Watch player failed:", error);
     watchPlayer = null;
@@ -1114,11 +1152,14 @@ function updateWatchProgressUi() {
   if (!duration && watchPlayerReady && watchPlayer) {
     try { duration = Math.max(0, Number(watchPlayer.getDuration?.()) || 0); } catch {}
   }
-  if (watchTimeCurrent) watchTimeCurrent.textContent = formatWatchTime(expected);
-  if (watchTimeDuration) watchTimeDuration.textContent = formatWatchTime(duration);
+  const currentText = formatWatchTime(expected);
+  const durationText = formatWatchTime(duration);
+  if (watchTimeCurrent && watchTimeCurrent.textContent !== currentText) watchTimeCurrent.textContent = currentText;
+  if (watchTimeDuration && watchTimeDuration.textContent !== durationText) watchTimeDuration.textContent = durationText;
   if (watchProgressFill) {
     const percent = duration > 0 ? Math.max(0, Math.min(100, (expected / duration) * 100)) : 0;
-    watchProgressFill.style.width = `${percent.toFixed(2)}%`;
+    const width = `${percent.toFixed(1)}%`;
+    if (watchProgressFill.style.width !== width) watchProgressFill.style.width = width;
   }
 }
 
@@ -1308,12 +1349,16 @@ function startWatchSyncTicker() {
   if (watchSyncTickTimer) return;
   watchSyncTickTimer = window.setInterval(() => {
     if (!activeSessionId || document.visibilityState === "hidden") return;
-    updateWatchProgressUi();
-    if (document.body.dataset.guestSection === "watch" || watchFocusActive) applyWatchSync();
+    // Search, Queue, and My Songs do not need 300ms Watch DOM updates.
+    if (document.body.dataset.guestSection === "watch" || watchFocusActive) {
+      applyWatchSync();
+    }
   }, WATCH_SYNC_TICK_MS);
 }
 
 function stopWatchSyncTicker() {
+  window.clearTimeout(watchIdleUnloadTimer);
+  watchIdleUnloadTimer = null;
   if (watchSyncTickTimer) window.clearInterval(watchSyncTickTimer);
   watchSyncTickTimer = null;
   window.clearTimeout(watchApplyTimer);
@@ -2161,6 +2206,7 @@ leaveBtn.addEventListener("click", async () => {
   stopWatchSyncTicker();
   if (watchFocusActive) await setWatchFocus(false);
   try { watchPlayer?.stopVideo?.(); } catch {}
+  if (lowMemoryDevice) rebuildWatchPlayer({ preserveRecoveryCount: false });
   watchLoadedVideoId = null;
   updateWatchSongInfo();
   roomPanel.hidden = true;

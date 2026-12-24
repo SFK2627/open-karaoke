@@ -1,3 +1,4 @@
+import { initPerformanceBudget } from "./performance-v11.js";
 import {
   initFirebase,
   isFirebaseConfigured,
@@ -28,6 +29,8 @@ import {
   createYouTubePlayer,
   youtubePlayerErrorMessage
 } from "./youtube.js";
+
+initPerformanceBudget();
 
 const createPanel = document.querySelector("#createPanel");
 const createForm = document.querySelector("#createSessionForm");
@@ -745,37 +748,33 @@ function showTvReaction(reaction) {
   const emoji = String(reaction?.emoji || "");
   if (!["👏", "❤️", "🔥", "🎤", "😂"].includes(emoji)) return;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  // Draw immediately, not after five delayed timeouts. Multiple guest events
-  // now overlap naturally; render at most a safe number of live DOM elements.
-  // One Firebase event per tap; the TV alone expands it into 5-7 emojis.
-  // Do not multiply database writes or re-send reaction records.
+  // One RTDB event becomes 5-7 animated emojis on the host, never extra writes.
+  // Batch insertion into one DOM operation, one cleanup timer per burst.
   const count = 5 + Math.floor(Math.random() * 3);
   const clusterX = 12 + Math.random() * 76;
   const lifetime = reducedMotion ? 1050 : 3300;
+  const fragment = document.createDocumentFragment();
+  const burst = [];
   for (let index = 0; index < count; index += 1) {
     const item = document.createElement("span");
     item.className = "tv-floating-reaction";
-    // Spread burst participants out so they do not stack over one another.
     item.style.setProperty("--reaction-x", `${Math.max(5, Math.min(95, clusterX + (Math.random() - .5) * 34))}%`);
     item.style.setProperty("--reaction-size", (0.78 + Math.random() * 0.55).toFixed(2));
     item.style.setProperty("--reaction-shift", `${Math.round((Math.random() - .5) * 180)}px`);
     item.style.setProperty("--reaction-tilt", `${Math.round((Math.random() - .5) * 34)}deg`);
     item.style.setProperty("--reaction-duration", `${reducedMotion ? 0.9 : (2.3 + Math.random() * .85).toFixed(2)}s`);
-    // Vary initial flight phase so a simultaneous burst spreads vertically
-    // instead of forming one crowded row at the bottom of the TV picture.
     item.style.setProperty("--reaction-delay", reducedMotion ? "0s" : `-${(Math.random() * .85).toFixed(2)}s`);
     const glyph = document.createElement("b");
     glyph.textContent = emoji;
     item.appendChild(glyph);
-    // Names are intentionally omitted in a rapid burst to avoid clutter and
-    // costly text layout on older Smart TV browsers.
-    tvReactionLayer.appendChild(item);
-    while (tvReactionLayer.children.length > REACTION_VISIBLE_MAX) {
-      tvReactionLayer.firstElementChild?.remove();
-    }
-    item.addEventListener("animationend", () => item.remove(), { once: true });
-    window.setTimeout(() => item.remove(), lifetime);
+    fragment.appendChild(item);
+    burst.push(item);
   }
+  tvReactionLayer.appendChild(fragment);
+  while (tvReactionLayer.children.length > REACTION_VISIBLE_MAX) {
+    tvReactionLayer.firstElementChild?.remove();
+  }
+  window.setTimeout(() => { burst.forEach(item => item.remove()); }, lifetime);
 }
 
 function processReactionEvent(snapshot) {
@@ -1059,7 +1058,7 @@ function renderHostQueue() {
   hostQueue.innerHTML = waiting.map(([id, item], index) => `
     <div class="song-item host-song-item">
       <div class="song-position">${index + 1}</div>
-      <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">
+      <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" decoding="async">
       <div class="song-info">
         <strong>${escapeHtml(item.title)}</strong>
         <span>👤 ${escapeHtml(item.singerName)}</span>
@@ -1088,7 +1087,7 @@ function renderHistory() {
   historyList.className = "song-list history-list";
   historyList.innerHTML = finished.slice(0, 12).map(([, item]) => `
     <div class="history-item">
-      <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">
+      <img class="song-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" decoding="async">
       <div class="song-info">
         <strong>${escapeHtml(item.title)}</strong>
         <span>👤 ${escapeHtml(item.singerName)}</span>
