@@ -6,9 +6,9 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0b1020">
   <title>Open Karaoke - Guest</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261224-drag-reactions-v4">
+  <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
   <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
-  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-drag-reactions-v4">
+  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-center-burst-v5">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -216,9 +216,11 @@
       <span class="guest-float-heart" aria-hidden="true">&#10084;&#65039;</span>
     </button>
   </div>
-  <section class="guest-float-panel" id="guestFloatPanel" aria-label="Karaoke controls" hidden>
+  <div class="guest-float-modal" id="guestFloatModal" hidden>
+    <div class="guest-float-backdrop" id="guestFloatBackdrop" aria-hidden="true"></div>
+    <section class="guest-float-panel" id="guestFloatPanel" role="dialog" aria-modal="true" aria-labelledby="guestFloatDialogTitle" tabindex="-1" hidden>
     <div class="guest-float-heading">
-      <div class="guest-float-heading-title"><span aria-hidden="true">&#127908;</span><strong>Karaoke Controls</strong></div>
+      <div class="guest-float-heading-title"><span aria-hidden="true">&#127908;</span><strong id="guestFloatDialogTitle">Karaoke Controls</strong></div>
       <button class="guest-float-close" id="guestFloatClose" type="button" aria-label="Minimize karaoke controls">&times;</button>
     </div>
       <div class="guest-turn-status" id="guestTurnStatus" data-status="idle" role="status" aria-live="polite">
@@ -240,7 +242,8 @@
         <button type="button" class="guest-reaction-btn" data-reaction="🎤" aria-label="Microphone reaction">🎤</button>
         <button type="button" class="guest-reaction-btn" data-reaction="😂" aria-label="Laugh reaction">😂</button>
       </div>
-  </section>
+    </section>
+  </div>
 
   <div class="preview-modal" id="previewModal" hidden>
     <div class="preview-backdrop" data-close-preview></div>
@@ -275,6 +278,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261224-drag-reactions-v4"></script>
+  <script type="module" src="./js/guest.js?v=20261224-center-burst-v5"></script>
 </body>
 </html>

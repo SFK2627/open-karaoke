@@ -1,4 +1,4 @@
-/* Open Karaoke V4: movable mini launcher + one shared, compact control panel. */
+/* Open Karaoke V5: draggable mini launcher + centered, accessible focus modal. */
 body.guest-page .guest-float-shell[hidden],
 body.guest-page .guest-float-panel[hidden] { display: none !important; }
 body.guest-page .guest-float-shell {
@@ -30,16 +30,39 @@ body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-button {
   border-color: var(--guest-accent2-safe);
   box-shadow: 0 0 0 2px color-mix(in srgb,var(--guest-accent2-safe) 18%,transparent), 0 8px 26px rgba(0,0,0,.3);
 }
+/* The button is free to move, but the modal is NEVER anchored to it. */
+body.guest-page .guest-float-modal[hidden] { display: none !important; }
+body.guest-page .guest-float-modal {
+  position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh;
+  z-index: 10060; display: grid; place-items: center;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  isolation: isolate; box-sizing: border-box;
+}
+body.guest-page .guest-float-backdrop {
+  position: absolute; inset: 0; z-index: 0;
+  background: rgba(6, 11, 25, .63);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  animation: guestFloatBackdropIn .2s ease-out both;
+}
 body.guest-page .guest-float-panel {
-  position: fixed !important; z-index: 10044;
-  width: min(332px, calc(100vw - 20px)); max-height: min(410px, calc(100dvh - 22px));
+  position: relative !important; inset: auto !important; left: auto !important; top: auto !important;
+  z-index: 1; transform: none !important;
+  width: min(360px, 100%); max-width: 100%;
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
   display: flex; flex-direction: column; gap: 12px;
-  padding: 13px; margin: 0; border: 1px solid var(--guest-border);
-  border-radius: 18px; color: var(--guest-text);
+  padding: 15px; margin: auto; border: 1px solid var(--guest-border);
+  border-radius: 19px; color: var(--guest-text); box-sizing: border-box;
   background: var(--guest-panel-a);
-  box-shadow: 0 16px 48px rgba(0,0,0,.43);
-  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 22px 65px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  animation: guestFloatModalIn .2s cubic-bezier(.2,.75,.3,1) both;
+}
+body.guest-page.guest-float-modal-open { overflow: hidden !important; }
+@keyframes guestFloatBackdropIn { from {opacity:0} to {opacity:1} }
+@keyframes guestFloatModalIn {
+  from {opacity:0;transform:translateY(9px) scale(.975)}
+  to {opacity:1;transform:translateY(0) scale(1)}
 }
 body.guest-page .guest-float-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 body.guest-page .guest-float-heading-title { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
@@ -83,5 +106,7 @@ body.guest-page #guestOwnControls button { flex: 1 1 0; min-width: 0; min-height
   body.guest-page .guest-feedback-toast { bottom: calc(77px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.guest-page .guest-float-button { transition: none !important; animation: none !important; }
+  body.guest-page .guest-float-button,
+  body.guest-page .guest-float-panel,
+  body.guest-page .guest-float-backdrop { transition: none !important; animation: none !important; }
 }

@@ -744,13 +744,17 @@ function showTvReaction(reaction) {
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // Draw immediately, not after five delayed timeouts. Multiple guest events
   // now overlap naturally; render at most a safe number of live DOM elements.
-  const count = reducedMotion ? 1 : 2;
-  const clusterX = 9 + Math.random() * 82;
+  // One Firebase event per tap; the TV alone expands it into 5-7 emojis.
+  // Do not multiply database writes or re-send reaction records.
+  const count = 5 + Math.floor(Math.random() * 3);
+  const clusterX = 12 + Math.random() * 76;
   const lifetime = reducedMotion ? 1050 : 3300;
   for (let index = 0; index < count; index += 1) {
     const item = document.createElement("span");
     item.className = "tv-floating-reaction";
-    item.style.setProperty("--reaction-x", `${Math.max(6, Math.min(94, clusterX + (Math.random() - .5) * 18))}%`);
+    // Spread burst participants out so they do not stack over one another.
+    item.style.setProperty("--reaction-x", `${Math.max(5, Math.min(95, clusterX + (Math.random() - .5) * 34))}%`);
+    item.style.setProperty("--reaction-size", (0.78 + Math.random() * 0.55).toFixed(2));
     item.style.setProperty("--reaction-shift", `${Math.round((Math.random() - .5) * 180)}px`);
     item.style.setProperty("--reaction-tilt", `${Math.round((Math.random() - .5) * 34)}deg`);
     item.style.setProperty("--reaction-duration", `${reducedMotion ? 0.9 : (2.3 + Math.random() * .85).toFixed(2)}s`);

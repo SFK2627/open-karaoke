@@ -103,6 +103,8 @@ const guestReactionDock = document.querySelector("#guestReactionDock");
 const guestFloatShell = document.querySelector("#guestFloatShell");
 const guestFloatButton = document.querySelector("#guestFloatButton");
 const guestFloatPanel = document.querySelector("#guestFloatPanel");
+const guestFloatModal = document.querySelector("#guestFloatModal");
+const guestFloatBackdrop = document.querySelector("#guestFloatBackdrop");
 const guestFloatClose = document.querySelector("#guestFloatClose");
 const guestFloatLabel = document.querySelector("#guestFloatLabel");
 const guestTurnAlert = document.querySelector("#guestTurnAlert");
@@ -572,28 +574,6 @@ function storeFloatPosition(x, y, persist = false) {
   if (persist) {
     try { localStorage.setItem(GUEST_FLOAT_POSITION_KEY, JSON.stringify(floatPosition)); } catch {}
   }
-  if (floatPanelOpen) placeFloatPanel();
-}
-
-function placeFloatPanel() {
-  if (!guestFloatPanel || !guestFloatButton || !floatPanelOpen) return;
-  const v = floatViewport();
-  const btn = guestFloatButton.getBoundingClientRect();
-  const gap = 9;
-  const margin = 10;
-  guestFloatPanel.style.maxHeight = `${Math.max(115, v.height - 2 * margin)}px`;
-  const panelWidth = guestFloatPanel.offsetWidth;
-  const naturalHeight = guestFloatPanel.offsetHeight;
-  const spaceAbove = Math.max(0, btn.top - v.y - margin - gap);
-  const spaceBelow = Math.max(0, v.y + v.height - btn.bottom - margin - gap);
-  const useAbove = spaceAbove >= Math.min(naturalHeight, 265) || spaceAbove >= spaceBelow;
-  const space = useAbove ? spaceAbove : spaceBelow;
-  guestFloatPanel.style.maxHeight = `${Math.max(95, Math.min(v.height - 2 * margin, space))}px`;
-  const panelHeight = guestFloatPanel.offsetHeight;
-  const left = clampFloat(btn.right - panelWidth, v.x + margin, v.x + v.width - panelWidth - margin);
-  const top = useAbove ? btn.top - gap - panelHeight : btn.bottom + gap;
-  guestFloatPanel.style.left = `${left}px`;
-  guestFloatPanel.style.top = `${clampFloat(top, v.y + margin, v.y + v.height - panelHeight - margin)}px`;
 }
 
 function arrangeFloat() {
@@ -601,17 +581,18 @@ function arrangeFloat() {
   const p = floatPositionFromRatios();
   guestFloatShell.style.left = `${p.x}px`;
   guestFloatShell.style.top = `${p.y}px`;
-  if (floatPanelOpen) placeFloatPanel();
 }
 
 function setFloatOpen(open) {
-  if (!guestFloatShell || guestFloatShell.hidden || !guestFloatPanel) return;
+  if (!guestFloatShell || guestFloatShell.hidden || !guestFloatPanel || !guestFloatModal) return;
   floatPanelOpen = Boolean(open);
+  guestFloatModal.hidden = !floatPanelOpen;
   guestFloatPanel.hidden = !floatPanelOpen;
+  document.body.classList.toggle("guest-float-modal-open", floatPanelOpen);
   guestFloatButton.setAttribute("aria-expanded", String(floatPanelOpen));
   guestFloatShell.classList.toggle("is-open", floatPanelOpen);
   if (floatPanelOpen) {
-    placeFloatPanel();
+    // Focus stays in the fixed, centered modal, even if the launcher was dragged.
     guestFloatClose?.focus({ preventScroll: true });
   } else {
     guestFloatButton.focus({ preventScroll: true });
@@ -619,12 +600,15 @@ function setFloatOpen(open) {
 }
 
 function showFloatingController(show) {
-  if (!guestFloatShell || !guestFloatPanel) return;
+  if (!guestFloatShell || !guestFloatPanel || !guestFloatModal) return;
   if (!show) {
     floatPanelOpen = false;
     floatDrag = null;
     guestFloatPanel.hidden = true;
+    guestFloatModal.hidden = true;
     guestFloatShell.hidden = true;
+    document.body.classList.remove("guest-float-modal-open");
+    guestFloatShell.classList.remove("is-open");
     guestFloatButton.setAttribute("aria-expanded", "false");
     return;
   }
@@ -699,14 +683,24 @@ guestFloatButton?.addEventListener("keydown", event => {
     pos.y + (event.key === "ArrowDown" ? 20 : event.key === "ArrowUp" ? -20 : 0), true);
 });
 guestFloatClose?.addEventListener("click", () => setFloatOpen(false));
+guestFloatBackdrop?.addEventListener("click", () => setFloatOpen(false));
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && floatPanelOpen) { event.preventDefault(); setFloatOpen(false); }
-});
-document.addEventListener("pointerdown", event => {
-  if (floatPanelOpen && !guestFloatPanel.contains(event.target) && !guestFloatShell.contains(event.target)) {
+  if (!floatPanelOpen) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
     setFloatOpen(false);
+  } else if (event.key === "Tab") {
+    // Keep keyboard/switch users inside the modal until they close it.
+    const focusables = [...guestFloatPanel.querySelectorAll('button:not([hidden]):not(:disabled), a[href], [tabindex="0"]')]
+      .filter(el => el.getClientRects().length > 0);
+    if (!focusables.length) { event.preventDefault(); guestFloatPanel.focus(); return; }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 });
+
 const requestFloatArrange = () => {
   if (floatResizeRaf) cancelAnimationFrame(floatResizeRaf);
   floatResizeRaf = requestAnimationFrame(() => { floatResizeRaf = 0; arrangeFloat(); });
