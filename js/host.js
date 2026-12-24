@@ -585,8 +585,10 @@ function showPlayerError(text) {
 }
 
 function setConnection(isOnline) {
-  connectionStatus.textContent = isOnline ? "Firebase Online" : "Offline";
+  connectionStatus.textContent = "";
   connectionStatus.dataset.state = isOnline ? "online" : "offline";
+  connectionStatus.setAttribute("aria-label", isOnline ? "Connected" : "Disconnected");
+  connectionStatus.title = isOnline ? "Connected" : "Disconnected";
   if (hostStatusText) hostStatusText.textContent = isOnline ? "Online" : "Offline";
 }
 
@@ -1800,10 +1802,10 @@ async function showSession(sessionId) {
   const guestUrl = buildGuestUrl(sessionId);
   sessionCodeEl.textContent = sessionId;
   guestLinkInput.value = guestUrl;
-  renderQrCode(document.querySelector("#qrCode"), guestUrl);
-  if (tvQrCode) renderQrCode(tvQrCode, guestUrl);
-  if (tvQrCornerCode) renderQrCode(tvQrCornerCode, guestUrl);
-  if (playerIdleQrCode) renderQrCode(playerIdleQrCode, guestUrl);
+  renderQrCode(document.querySelector("#qrCode"), guestUrl, 420);
+  if (tvQrCode) renderQrCode(tvQrCode, guestUrl, 470);
+  if (tvQrCornerCode) renderQrCode(tvQrCornerCode, guestUrl, 360);
+  if (playerIdleQrCode) renderQrCode(playerIdleQrCode, guestUrl, 440);
   if (playerIdleRoom) playerIdleRoom.textContent = `ROOM ${sessionId.replace(/^KARAOKE-/, "")}`;
   if (tvQrCornerRoom) tvQrCornerRoom.textContent = sessionId.replace(/^KARAOKE-/, "");
   if (tvQrSessionCode) tvQrSessionCode.textContent = sessionId;
@@ -2073,8 +2075,10 @@ async function init() {
   if (!isFirebaseConfigured()) {
     configWarning.hidden = false;
     createBtn.disabled = true;
-    connectionStatus.textContent = "Needs Setup";
+    connectionStatus.textContent = "";
     connectionStatus.dataset.state = "offline";
+    connectionStatus.setAttribute("aria-label", "Setup required");
+    connectionStatus.title = "Setup required";
     return;
   }
 
@@ -2090,8 +2094,10 @@ async function init() {
       }
     });
 
-    connectionStatus.textContent = "Firebase Ready";
+    connectionStatus.textContent = "";
     connectionStatus.dataset.state = "online";
+    connectionStatus.setAttribute("aria-label", "Connected");
+    connectionStatus.title = "Connected";
 
     const savedSession = localStorage.getItem("openKaraokeHostSession");
     if (savedSession) {
@@ -2107,8 +2113,10 @@ async function init() {
   } catch (error) {
     console.error(error);
     setMessage("Could not connect to Firebase. Check the config, Anonymous Auth, database URL, and rules.", "error");
-    connectionStatus.textContent = "Connection Error";
+    connectionStatus.textContent = "";
     connectionStatus.dataset.state = "offline";
+    connectionStatus.setAttribute("aria-label", "Connection error");
+    connectionStatus.title = "Connection error";
   }
 }
 
@@ -2462,10 +2470,8 @@ remoteControls = createTvRemoteControls({
   },
   showQueue: async () => {
     if (document.body.classList.contains("tv-mode")) await exitTvMode();
-    const queuePanel = document.querySelector(".host-queue-panel");
-    queuePanel?.scrollIntoView({ behavior: "auto", block: "start" });
-    const button = queuePanel?.querySelector("button:not([disabled])");
-    button?.focus({ preventScroll: true });
+    document.getElementById("hostTabQueue")?.click();
+    document.getElementById("hostTabQueue")?.focus({ preventScroll: true });
   }
 });
 

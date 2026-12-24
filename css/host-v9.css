@@ -1,0 +1,280 @@
+/* Open Karaoke V9 · large scannable QR, one-viewport Host management.
+   Keep V8 controls and original TV theme engine intact. */
+html:has(body.host-page) { height:100%; overflow:hidden; }
+body.host-page { height:100vh; height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+body.host-page,body.host-page * { box-sizing:border-box; }
+body.host-page .topbar { flex:0 0 auto; min-height:54px; padding:8px clamp(13px, 2vw, 30px); position:relative; z-index:25; }
+body.host-page .brand { font-size:1.04rem; }
+/* One clear indicator, no visible Firebase/Online technical label. */
+body.host-page #connectionStatus { width:17px; height:17px; min-width:17px; min-height:17px; padding:0 !important; border:0 !important; font-size:0 !important; line-height:0; gap:0; background:none !important; box-shadow:none !important; }
+body.host-page #connectionStatus::before { display:block; flex:0 0 10px; width:10px; height:10px; margin:auto; box-shadow:0 0 0 3px rgba(245,158,11,.12); }
+body.host-page #connectionStatus[data-state="online"]::before { box-shadow:0 0 0 3px rgba(16,185,129,.13),0 0 12px rgba(16,185,129,.3); }
+body.host-page #connectionStatus[data-state="offline"]::before { box-shadow:0 0 0 3px rgba(239,68,68,.14); }
+body.host-page .page-shell.host-shell { flex:1 1 0; display:flex; flex-direction:column; min-height:0; width:min(1640px, calc(100% - 26px)); padding:10px 0 12px; margin:0 auto; overflow:hidden; }
+body.host-page .page-shell.host-shell > [hidden] { display:none !important; }
+/* Creation/unlock is a genuinely viewport-fitted card; on ultra-short screens
+   the *card interior* may scroll so PIN and Create remain accessible. */
+body.host-page #createPanel,body.host-page #unlockPanel { flex:0 1 auto; min-height:0; max-height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; width:min(560px,100%); margin:auto; text-align:center; padding:clamp(16px,2.8vh,30px) clamp(17px,2.5vw,32px); border-radius:24px; }
+body.host-page #createPanel h1,body.host-page #unlockPanel h1 { font-size:clamp(1.5rem,3.3vmin,2.5rem); margin:0 0 9px; line-height:1.09; }
+body.host-page #createPanel .muted,body.host-page #unlockPanel .muted { font-size:clamp(.78rem,1.3vmin,.96rem); line-height:1.38; margin:0 auto 12px; max-width:440px; }
+body.host-page #createPanel .eyebrow,body.host-page #unlockPanel .eyebrow { margin-bottom:7px; font-size:.7rem; }
+body.host-page #createPanel .pin-form,body.host-page #unlockPanel .pin-form { margin:13px auto 0; width:min(380px,100%); }
+body.host-page #createPanel .field-label,body.host-page #unlockPanel .field-label { margin-bottom:5px; }
+body.host-page .host-create-panel .pin-input { min-height:44px; padding:8px 12px; }
+body.host-page .host-create-panel .mini-note { font-size:.73rem; line-height:1.3; margin:8px 0 0; }
+body.host-page .host-create-panel .btn { margin-top:8px; }
+body.host-page .host-create-panel .btn-large { min-height:46px; padding:10px 14px; }
+body.host-page .host-create-panel .tv-pin-toggle { min-height:38px; padding:7px 12px; font-size:.8rem; }
+body.host-page .host-create-panel .tv-pin-keypad { margin-top:7px; padding:9px; }
+body.host-page .host-create-panel .tv-pin-keys { gap:5px; }
+body.host-page .host-create-panel .tv-pin-keys button { min-height:32px; padding:4px; }
+body.host-page .host-create-panel .tv-pin-help { margin:0 0 7px; font-size:.72rem; }
+body.host-page .host-create-panel .tv-pin-count { margin:4px 0 0; font-size:.72rem; }
+body.host-page .host-create-panel .form-message { margin:6px 0 0; }
+/* Normal/desktop: one viewport, big QR on right, all management in tabs. */
+body.host-page:not(.tv-mode) #sessionPanel:not([hidden]) {
+  flex:1 1 0; min-height:0; height:100%; overflow:hidden;
+  display:grid !important; gap:clamp(7px,1.1vh,12px);
+  grid-template-columns:minmax(0,1.77fr) minmax(280px,.82fr);
+  grid-template-rows:minmax(0,1fr) clamp(156px,24vh,238px);
+  grid-template-areas:"player qr" "dock dock";
+}
+body.host-page:not(.tv-mode) #sessionPanel > .player-card { grid-area:player; min-width:0; min-height:0; max-height:100%; overflow:hidden; padding:clamp(11px,1.5vmin,18px); display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto; align-items:stretch; gap:clamp(3px,.6vh,8px); }
+body.host-page:not(.tv-mode) #sessionPanel > .player-card > .tv-karaoke-header,
+body.host-page:not(.tv-mode) #sessionPanel > .player-card > .tv-qr-corner,
+body.host-page:not(.tv-mode) #sessionPanel > .player-card > .tv-shortcut-hint { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel > .player-card > .session-heading-final { display:flex !important; align-items:center !important; flex-direction:row !important; flex-wrap:nowrap; justify-content:space-between; gap:8px !important; min-height:32px; margin:0; }
+body.host-page:not(.tv-mode) #sessionPanel .session-heading-final .eyebrow { display:none; }
+body.host-page:not(.tv-mode) #sessionPanel .session-heading-final h2 { margin:0; font-size:clamp(1.08rem,2.1vw,1.65rem); line-height:1.12; }
+body.host-page:not(.tv-mode) #sessionPanel .session-actions-final { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center; width:auto !important; gap:3px !important; min-width:0; flex:0 1 auto; }
+/* Always visible: original selector and all 29 options remain accessible. */
+body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker { display:flex !important; align-items:center; gap:5px; margin:0; min-width:0 !important; width:auto !important; max-width:clamp(148px,22vw,252px) !important; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker span { white-space:nowrap; font-size:clamp(.62rem,.9vw,.76rem); }
+body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker select { min-width:0 !important; width:clamp(95px,13vw,180px) !important; max-width:100% !important; min-height:34px; padding:5px 8px; font-size:.77rem; }
+body.host-page:not(.tv-mode) #sessionPanel .session-actions-final button.host-icon-only { flex:0 0 38px !important; width:38px !important; min-width:38px !important; height:38px !important; min-height:38px !important; padding:7px !important; }
+body.host-page:not(.tv-mode) #sessionPanel .player-shell { min-width:0; min-height:0; max-width:100%; max-height:100%; width:auto; height:100%; aspect-ratio:16/9; justify-self:center; align-self:center; overflow:visible; }
+body.host-page:not(.tv-mode) #sessionPanel .player-stage { border-radius:13px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { margin:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); grid-template-rows:auto; gap:7px; min-height:0; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-controls { min-width:0 !important; margin:0 !important; align-self:center; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { min-width:0 !important; width:100% !important; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:5px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info .tv-retro-panel { min-width:0; margin:0; padding:5px 7px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-label { font-size:.54rem; margin:0 0 2px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-status { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel .host-player-controls-final button.host-icon-only { height:38px !important; min-height:38px !important; width:clamp(33px,3.2vw,48px) !important; flex:0 0 clamp(33px,3.2vw,48px) !important; padding:5px !important; }
+body.host-page:not(.tv-mode) #sessionPanel .host-player-controls-final button.host-icon-only .host-svg-icon { width:21px !important; height:21px !important; flex-basis:21px; }
+body.host-page:not(.tv-mode) #sessionPanel .volume-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; margin:0; min-height:22px; }
+body.host-page:not(.tv-mode) #sessionPanel .volume-row label,body.host-page:not(.tv-mode) #sessionPanel .volume-row strong { font-size:.72rem; }
+body.host-page:not(.tv-mode) #sessionPanel .stats-row { display:flex; gap:7px; margin:0; min-height:0; }
+body.host-page:not(.tv-mode) #sessionPanel .stat-card { flex:1; display:flex; justify-content:space-between; align-items:center; min-width:0; padding:6px 9px; border-radius:9px; }
+body.host-page:not(.tv-mode) #sessionPanel .stat-card:last-child { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel .stat-label { font-size:.7rem; margin:0; line-height:1.2; }
+body.host-page:not(.tv-mode) #sessionPanel .stat-card strong { font-size:1.07rem; }
+body.host-page:not(.tv-mode) #sessionPanel .player-error,body.host-page:not(.tv-mode) #sessionPanel .player-message { max-height:32px; overflow:auto; font-size:.73rem; padding:0; margin:0; }
+body.host-page:not(.tv-mode) #sessionPanel > .qr-card { grid-area:qr; min-width:0; min-height:0; overflow:hidden; padding:clamp(12px,1.5vmin,20px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(4px,.8vh,10px); }
+body.host-page:not(.tv-mode) #sessionPanel .host-qr-heading { font-size:clamp(1.1rem,2.4vw,2rem); line-height:1.1; letter-spacing:.08em; font-weight:950; text-align:center; margin:0; color:#fff3d5; text-shadow:0 3px 15px rgba(222,169,78,.2); }
+body.host-page:not(.tv-mode) #sessionPanel .qr-wrap { display:grid; place-items:center; flex:0 1 auto; width:min(100%, 38vh, 370px) !important; max-height:min(38vh,370px); aspect-ratio:1; margin:2px auto; padding:clamp(9px,1.5vh,15px); border-radius:14px; }
+body.host-page:not(.tv-mode) #sessionPanel #qrCode { display:grid; place-items:center; min-width:0; width:100%; }
+body.host-page:not(.tv-mode) #sessionPanel #qrCode img,body.host-page:not(.tv-mode) #sessionPanel #qrCode canvas { width:100% !important; height:auto !important; object-fit:contain; }
+body.host-page:not(.tv-mode) #sessionPanel .qr-card .field-label { display:none; }
+body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; width:min(100%,360px); gap:5px; }
+body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row input { min-height:35px; height:35px; padding:6px 9px; font-size:.72rem; }
+body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row button.host-icon-only { min-width:35px !important; width:35px !important; height:35px !important; min-height:35px !important; padding:6px !important; }
+body.host-page:not(.tv-mode) #sessionPanel .qr-card .mini-note { margin:0; font-size:.73rem; text-align:center; line-height:1.2; }
+/* Four original management panels remain; only the visible panel occupies space. */
+body.host-page:not(.tv-mode) #sessionPanel > .host-detail-dock { grid-area:dock; display:flex; flex-direction:column; min-height:0; min-width:0; max-height:100%; border-radius:17px; border:1px solid rgba(148,163,184,.2); background:rgba(13,21,43,.88); overflow:hidden; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-tabs { flex:0 0 auto; display:flex; gap:3px; padding:6px 9px 0; border-bottom:1px solid rgba(148,163,184,.16); }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-tab { display:flex; align-items:center; justify-content:center; gap:5px; min-height:35px; min-width:0; padding:5px clamp(8px,1.1vw,16px); background:transparent; color:var(--muted); border:0; border-radius:10px 10px 0 0; font-size:clamp(.74rem,1.05vw,.94rem); font-weight:800; cursor:pointer; white-space:nowrap; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-tab:hover { color:var(--text); background:rgba(255,255,255,.055); }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-tab[aria-selected="true"] { color:#fff; background:rgba(137,108,225,.19); box-shadow:inset 0 -2px 0 #b89bff; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-tab:focus-visible { outline:2px solid #facc15; outline-offset:-2px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-tab-count { background:rgba(255,255,255,.12); color:#fff; font-size:.69rem; border-radius:6px; min-width:18px; padding:2px 4px; text-align:center; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content { flex:1 1 0; min-height:0; overflow:hidden; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content > [hidden] { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content > .panel { height:100%; max-height:100%; min-height:0; display:flex; flex-direction:column; padding:clamp(8px,1.2vh,13px) clamp(11px,1.6vw,20px); border:0; border-radius:0; box-shadow:none; background:transparent; overflow:hidden; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .section-heading { flex:0 0 auto; align-items:center; margin:0 0 4px; gap:10px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .section-heading .eyebrow { display:none; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content h2 { font-size:clamp(.9rem,1.3vw,1.18rem); margin:0; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .host-queue-heading { display:flex; justify-content:space-between; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .host-queue-actions { flex:0 1 auto; display:flex; flex-wrap:nowrap; align-items:center; gap:5px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content #clearQueueBtn { min-height:32px; padding:6px 10px; font-size:.75rem; white-space:nowrap; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .host-queue-actions button.host-icon-only { min-height:32px !important; height:32px !important; width:35px !important; min-width:35px !important; padding:6px !important; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .mini-note { margin:0 0 4px; font-size:.72rem; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .song-list,body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .guest-list { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; align-content:start; padding:1px 3px 3px 0; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .empty-state { padding:8px 0; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .host-song-item,body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .history-item,body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .guest-item { min-height:0; padding:7px 9px; gap:7px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .song-thumb { width:55px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .queue-edit-actions { display:flex; grid-column:auto; gap:3px; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .queue-edit-actions button { min-height:30px; padding:3px 8px; font-size:.72rem; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .danger-zone-panel .muted { flex:1; margin:3px 0 8px; max-width:100%; font-size:.78rem; line-height:1.3; overflow:auto; }
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content #endSessionBtn { width:max-content; max-width:100%; padding:7px 12px; min-height:35px; font-size:.8rem; }
+/* TV and Full Video mode: larger *persistent* QR on both, including wide TVs.
+   Existing Q/QR controls can hide QR via overlay or app UI. */
+body.host-page.tv-mode #sessionPanel .tv-qr-corner,
+body.host-page.tv-mode.tv-full-mode #sessionPanel .tv-qr-corner {
+  display:grid !important; position:fixed !important;
+  inset:auto clamp(8px,1.4vw,30px) clamp(80px,13vh,130px) auto !important;
+  z-index:32 !important; width:clamp(174px,16.5vw,276px) !important;
+  max-width:min(276px,29vh) !important; height:auto !important;
+  padding:clamp(8px,.9vw,14px) !important; gap:5px !important;
+  border-radius:14px !important;
+  border:1px solid color-mix(in srgb, var(--tv-accent,#d4b5fa) 38%, transparent) !important;
+  background:color-mix(in srgb, var(--tv-surface-b,#070f23) 95%, #000 5%) !important;
+  box-shadow:0 12px 40px rgba(0,0,0,.65) !important;
+  cursor:zoom-in; overflow:hidden !important;
+}
+body.host-page.tv-mode #sessionPanel .tv-qr-corner-label { font-size:clamp(.9rem,1.35vw,1.52rem) !important; line-height:1.1 !important; font-weight:950 !important; letter-spacing:.045em !important; color:var(--tv-text,#fff); white-space:normal; text-align:center; }
+body.host-page.tv-mode #sessionPanel .tv-qr-corner-image { width:100% !important; max-width:100% !important; padding:clamp(5px,.7vw,9px) !important; aspect-ratio:1; border-radius:9px; }
+body.host-page.tv-mode #sessionPanel .tv-qr-corner-image img,
+body.host-page.tv-mode #sessionPanel .tv-qr-corner-image canvas { width:100% !important; height:auto !important; max-width:100% !important; display:block; }
+body.host-page.tv-mode #sessionPanel .tv-qr-corner-room { font-size:clamp(.72rem,.9vw,1rem) !important; letter-spacing:.09em; color:var(--tv-text,#fff); }
+/* Full QR popup itself should actually be large enough to read across a room. */
+body.host-page .tv-qr-dialog { width:min(530px,calc(100vw - 24px)); padding:clamp(13px,2.2vmin,26px); max-height:calc(100dvh - 18px); overflow:auto; }
+body.host-page .tv-qr-dialog-head .eyebrow { font-size:clamp(.9rem,1.7vmin,1.25rem); }
+body.host-page .tv-qr-code-wrap { width:min(410px,67vh,85vw) !important; max-width:100%; padding:clamp(9px,1.7vmin,16px); margin:clamp(10px,1.3vh,18px) auto; }
+body.host-page #tvQrCode { width:100%; }
+/* Video idle QR is deliberately large within its *available* stage. */
+body.host-page.tv-mode .player-idle-heading { font-size:clamp(1.35rem,4.9vmin,3.7rem); }
+body.host-page.tv-mode .player-idle-code-frame { width:clamp(160px,min(36vh,32vw),330px); }
+@media(max-width:860px) and (min-width:621px) {
+  body.host-page:not(.tv-mode) #sessionPanel:not([hidden]) { grid-template-columns:minmax(0,1.35fr) minmax(250px,.9fr); }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker span { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { grid-template-columns:minmax(0,1fr); }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none; }
+}
+@media(max-width:620px) {
+  body.host-page .page-shell.host-shell { width:calc(100% - 14px); padding:5px 0 7px; }
+  body.host-page .topbar { min-height:51px; }
+  body.host-page:not(.tv-mode) #sessionPanel:not([hidden]) {
+    grid-template-columns:minmax(0,1fr); grid-template-areas:"player" "qr" "dock";
+    grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.65fr);
+    gap:5px;
+  }
+  body.host-page:not(.tv-mode) #sessionPanel > .player-card { padding:7px 10px; gap:3px; }
+  body.host-page:not(.tv-mode) #sessionPanel .session-heading-final h2 { font-size:1rem; }
+  body.host-page:not(.tv-mode) #sessionPanel .session-actions-final { flex:0 1 auto !important; max-width:75%; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker { max-width:125px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker span { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-theme-picker select { min-width:0 !important; width:108px !important; max-width:100% !important; font-size:.73rem; }
+  body.host-page:not(.tv-mode) #sessionPanel .session-actions-final button.host-icon-only { width:31px !important; min-width:31px !important; height:34px !important; min-height:34px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { display:grid; grid-template-columns:minmax(0,1fr); }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-player-controls-final button.host-icon-only { height:32px !important; min-height:32px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .stats-row { gap:4px; }
+  body.host-page:not(.tv-mode) #sessionPanel .stat-card { padding:3px 7px; }
+  body.host-page:not(.tv-mode) #sessionPanel .stat-label { font-size:.64rem; }
+  body.host-page:not(.tv-mode) #sessionPanel > .qr-card { padding:7px 9px; gap:3px; flex-direction:row; justify-content:space-evenly; flex-wrap:wrap; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-qr-heading { width:100%; font-size:clamp(1rem,4.6vw,1.45rem); margin:0; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-wrap { width:min(100%,27vh,240px) !important; max-height:27vh; padding:6px; margin:0 auto; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .mini-note { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-tabs { padding:3px 5px 0; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-tab { min-height:30px; font-size:.72rem; padding:4px 8px; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-content > .panel { padding:5px 7px; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .host-queue-actions button.host-icon-only { min-width:30px !important; width:30px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-content #clearQueueBtn { padding:5px 6px; font-size:.66rem; }
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-content .section-heading { margin-bottom:1px; }
+  body.host-page.tv-mode #sessionPanel .tv-qr-corner { width:clamp(132px,27vw,174px) !important; max-width:25vh !important; bottom:72px !important; right:8px !important; }
+  body.host-page.tv-mode #sessionPanel .tv-qr-corner-label { font-size:.78rem !important; }
+}
+@media(max-height:660px) {
+  body.host-page:not(.tv-mode) #sessionPanel:not([hidden]) { grid-template-rows:minmax(0,1fr) clamp(110px,21vh,145px); }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-wrap { width:min(100%,32vh,260px) !important; max-height:32vh; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .mini-note { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { grid-template-columns:minmax(0,1fr); }
+  body.host-page:not(.tv-mode) #sessionPanel .stat-card { padding:3px 7px; }
+}
+@media(max-width:620px) and (max-height:660px) {
+  body.host-page:not(.tv-mode) #sessionPanel:not([hidden]) { grid-template-rows:minmax(0,1.15fr) minmax(0,.98fr) minmax(0,.57fr); }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-wrap { width:min(100%,22vh,175px) !important; max-height:22vh; }
+}
+@media(prefers-reduced-motion:reduce) { body.host-page #sessionPanel * { scroll-behavior:auto !important; } }
+/* V9 final-fit: override V8's !important single-column transport layout so
+   transport and now-playing sit on the SAME compact row. */
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar {
+  grid-template-columns:minmax(220px,.95fr) minmax(0,1fr) !important;
+  align-items:center !important; grid-template-rows:42px !important;
+  height:42px !important; min-height:42px !important;
+}
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-template-rows:42px !important;
+  height:42px !important; min-height:0 !important; overflow:hidden;
+}
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info .tv-retro-panel {
+  padding:4px 7px !important; height:42px !important; min-height:0 !important;
+  border-radius:10px !important; overflow:hidden !important;
+}
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info .tv-marquee-wrap { overflow:hidden; max-height:20px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info .tv-marquee { max-height:20px; }
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info .tv-marquee-text { font-size:clamp(.74rem,1vw,.92rem); line-height:1.25; }
+body.host-page:not(.tv-mode) #sessionPanel .volume-row { height:28px !important; min-height:28px !important; padding:3px 9px !important; border-radius:8px !important; }
+body.host-page:not(.tv-mode) #sessionPanel .player-message:empty { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel .stats-row .stat-card { max-height:30px; min-height:30px; }
+/* In normal mode the dedicated large QR to the right is the scan target;
+   avoid showing a second, clipped QR *inside* the smaller video rectangle. */
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr { gap:8px; }
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr .player-idle-code-frame,
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr .player-idle-heading,
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr .player-idle-eyebrow,
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr .player-idle-room,
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr .player-idle-help { display:none !important; }
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr::before { content:'♫'; font-size:clamp(1.65rem,4vmin,3rem); color:#dcc5ff; line-height:1; }
+body.host-page:not(.tv-mode) #sessionPanel .player-idle-qr::after { content:'Your next karaoke song will play here'; display:block; font-size:clamp(.8rem,1.25vw,1.2rem); font-weight:800; color:#e2e8f0; text-align:center; }
+body.host-page.tv-mode .page-shell.host-shell {
+  width:100% !important; max-width:none !important; height:100dvh !important;
+  flex:0 0 100dvh !important; padding:0 !important; margin:0 !important;
+}
+body.host-page.tv-mode #sessionPanel:not([hidden]) { height:100dvh !important; width:100% !important; margin:0 !important; padding:0 !important; }
+@media (max-width:860px) and (min-width:621px) {
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { grid-template-columns:minmax(0,1fr) !important; height:38px !important; min-height:38px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none !important; }
+}
+@media (max-width:620px) {
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { grid-template-columns:minmax(0,1fr) !important; height:32px !important; min-height:32px !important; grid-template-rows:32px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .stats-row .stat-card { min-height:25px; }
+}
+@media(max-height:660px) {
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-bar { grid-template-columns:minmax(0,1fr) !important; height:38px !important; min-height:38px !important; grid-template-rows:38px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { display:none !important; }
+}
+/* Clear 18px margins and padding inherited from the original now-playing bar;
+   without this the status panels spill into the volume control. */
+body.host-page:not(.tv-mode) #sessionPanel .tv-retro-info { margin:0 !important; padding:0 !important; align-self:center; }
+@media(max-width:620px) {
+  /* Every existing action remains reachable on small Host devices. */
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row { display:grid !important; height:22px !important; min-height:22px !important; padding:2px 7px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row label,body.host-page:not(.tv-mode) #sessionPanel .volume-row strong { font-size:.66rem; }
+  body.host-page:not(.tv-mode) #sessionPanel > .qr-card { position:relative; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row { position:absolute; top:4px; right:5px; display:flex !important; width:auto; min-width:0; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row input { display:none !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .qr-card .copy-row button.host-icon-only { width:31px !important; min-width:31px !important; height:31px !important; min-height:31px !important; }
+}
+@media(max-width:620px) {
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row { grid-template-columns:auto minmax(0,1fr) auto !important; column-gap:5px !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row input { min-width:0 !important; margin:0 !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .volume-row strong { grid-column:3 / 4 !important; grid-row:1 !important; margin:0 !important; }
+}
+/* Keep destructive-action button reachable even in a short portrait viewport. */
+body.host-page:not(.tv-mode) #sessionPanel .host-detail-content > .danger-zone-panel { overflow-y:auto; overscroll-behavior:contain; }
+body.host-page:not(.tv-mode) #sessionPanel .danger-zone-panel #endSessionBtn { flex-shrink:0; }
+@media(max-width:620px) and (max-height:700px) {
+  body.host-page:not(.tv-mode) #sessionPanel .danger-zone-panel .muted { display:none !important; }
+  body.host-page:not(.tv-mode) #sessionPanel .danger-zone-panel h2 { margin:2px 0 5px; font-size:.81rem; }
+}
+@media(max-width:620px) and (max-height:700px) {
+  body.host-page:not(.tv-mode) #sessionPanel .host-detail-content #endSessionBtn { min-height:29px; padding:4px 9px; font-size:.75rem; }
+}
+/* Tiny 320px / short TV browser windows: the optional PIN keypad still fits
+   without requiring a page scroll or pushing Create off-screen. */
+@media(max-width:360px) and (max-height:700px) {
+  body.host-page #createPanel, body.host-page #unlockPanel { padding:12px 13px; }
+  body.host-page #createPanel h1, body.host-page #unlockPanel h1 { font-size:1.45rem; margin-bottom:5px; }
+  body.host-page #createPanel .muted, body.host-page #unlockPanel .muted { font-size:.75rem; line-height:1.2; margin-bottom:5px; }
+  body.host-page #createPanel .mini-note, body.host-page #unlockPanel .mini-note { display:none; }
+  body.host-page .host-create-panel .tv-pin-keys button { min-height:29px; }
+  body.host-page .host-create-panel .tv-pin-keypad { padding:6px; margin-top:4px; margin-bottom:4px; }
+  body.host-page .host-create-panel .pin-form { margin-top:8px; }
+}

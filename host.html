@@ -7,6 +7,7 @@
   <title>Open Karaoke - Host</title>
   <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
   <link rel="stylesheet" href="./css/host-v8.css?v=20261224-clean-icons-v8">
+  <link rel="stylesheet" href="./css/host-v9.css?v=20261224-qr-dashboard-v9">
 </head>
 <body class="host-page">
   <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
@@ -35,7 +36,7 @@
       <button class="btn btn-ghost btn-small host-icon-only" id="fullscreenBtn" type="button" hidden title="Enter TV Mode (F)" aria-label="Enter TV Mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-tv"></use></svg></button>
       <button class="btn btn-ghost btn-small host-icon-only" id="fullModeBtn" type="button" hidden title="Full Video Mode (V)" aria-label="Full Video Mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-maximize"></use></svg></button>
       <button class="btn btn-ghost btn-small host-scoring-toggle host-icon-only" id="scoringToggleBtn" type="button" aria-pressed="true" aria-label="Karaoke scoring on" title="Turn karaoke entertainment scoring off" hidden><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-trophy"></use></svg><span class="scoring-toggle-state host-sr-only">ON</span></button>
-      <div class="status-pill" id="connectionStatus" data-state="loading">Connecting…</div>
+      <div class="status-pill" id="connectionStatus" data-state="loading" role="status" aria-label="Connecting" title="Connecting"></div>
     </div>
   </header>
 
@@ -320,7 +321,7 @@
         </div>
 
         <button class="tv-qr-corner" id="tvQrCornerBtn" type="button" aria-label="Enlarge QR code to join karaoke" title="Scan to join — tap to enlarge">
-          <span class="tv-qr-corner-label">SCAN TO JOIN</span>
+          <span class="tv-qr-corner-label">SCAN TO RESERVE</span>
           <span class="tv-qr-corner-image" id="tvQrCornerCode" aria-hidden="true"></span>
           <span class="tv-qr-corner-room" id="tvQrCornerRoom">—</span>
         </button>
@@ -362,18 +363,25 @@
       </article>
 
       <aside class="panel qr-card">
-        <p class="eyebrow">SCAN TO JOIN</p>
-        <h2>Guest QR Code</h2>
+        <h2 class="host-qr-heading">SCAN TO RESERVE</h2>
         <div class="qr-wrap"><div id="qrCode"></div></div>
         <label class="field-label" for="guestLink">Guest link</label>
         <div class="copy-row">
           <input id="guestLink" type="text" readonly>
           <button class="btn btn-secondary host-icon-only" id="copyLinkBtn" type="button" aria-label="Copy guest link" title="Copy guest link"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-copy"></use></svg></button>
         </div>
-        <p class="mini-note">Multiple Android/iPhone guests can use this same session link simultaneously.</p>
+        <p class="mini-note">Scan with your phone to pick a song.</p>
       </aside>
 
-      <article class="panel queue-panel host-queue-panel">
+      <section class="host-detail-dock" id="hostDetailDock" aria-label="Song and session management">
+        <div class="host-detail-tabs" role="tablist" aria-label="Host management">
+          <button type="button" class="host-detail-tab" id="hostTabQueue" role="tab" aria-controls="hostPanelQueue" aria-selected="true" data-host-tab="queue">Queue <span class="host-tab-count" id="hostTabQueueCount" aria-hidden="true">0</span></button>
+          <button type="button" class="host-detail-tab" id="hostTabHistory" role="tab" aria-controls="hostPanelHistory" aria-selected="false" data-host-tab="history">History</button>
+          <button type="button" class="host-detail-tab" id="hostTabGuests" role="tab" aria-controls="hostPanelGuests" aria-selected="false" data-host-tab="guests">Guests <span class="host-tab-count" id="hostTabGuestCount" aria-hidden="true">0</span></button>
+          <button type="button" class="host-detail-tab" id="hostTabSession" role="tab" aria-controls="hostPanelSession" aria-selected="false" data-host-tab="session">Session</button>
+        </div>
+        <div class="host-detail-content">
+      <article class="panel queue-panel host-queue-panel" id="hostPanelQueue" role="tabpanel" aria-labelledby="hostTabQueue">
         <div class="section-heading host-queue-heading">
           <div>
             <p class="eyebrow">REAL-TIME QUEUE</p>
@@ -388,7 +396,7 @@
         <div id="hostQueue" class="song-list empty-state">No songs reserved yet.</div>
       </article>
 
-      <article class="panel history-panel">
+      <article class="panel history-panel" id="hostPanelHistory" role="tabpanel" aria-labelledby="hostTabHistory" hidden>
         <div class="section-heading host-queue-heading">
           <div>
             <p class="eyebrow">RECENT SONGS</p>
@@ -400,7 +408,7 @@
         <div id="historyList" class="song-list empty-state">No finished songs yet.</div>
       </article>
 
-      <article class="panel guest-list-panel">
+      <article class="panel guest-list-panel" id="hostPanelGuests" role="tabpanel" aria-labelledby="hostTabGuests" hidden>
         <div class="section-heading">
           <div>
             <p class="eyebrow">CONNECTED NOW</p>
@@ -410,12 +418,14 @@
         <div id="guestList" class="guest-list empty-state">No guests connected yet.</div>
       </article>
 
-      <article class="panel danger-zone-panel">
+      <article class="panel danger-zone-panel" id="hostPanelSession" role="tabpanel" aria-labelledby="hostTabSession" hidden>
         <p class="eyebrow">SESSION MANAGEMENT</p>
         <h2>End this karaoke room</h2>
         <p class="muted">Deletes this session's queue, history, guests, settings, and current-song data from Firebase. Use this when the event is finished.</p>
         <button class="btn btn-danger" id="endSessionBtn" type="button">End & Delete Session</button>
       </article>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -463,6 +473,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script type="module" src="./js/host.js?v=20261224-clean-icons-v8"></script>
+  <script type="module" src="./js/host.js?v=20261224-qr-dashboard-v9"></script>
+  <script defer src="./js/host-v9.js?v=20261224-qr-dashboard-v9"></script>
 </body>
 </html>

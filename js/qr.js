@@ -1,4 +1,4 @@
-export function renderQrCode(element, text) {
+export function renderQrCode(element, text, size = 240) {
   if (!element) return;
   element.innerHTML = "";
 
@@ -9,8 +9,8 @@ export function renderQrCode(element, text) {
 
   new window.QRCode(element, {
     text,
-    width: 240,
-    height: 240,
+    width: Math.max(120, Math.min(512, Number(size) || 240)),
+    height: Math.max(120, Math.min(512, Number(size) || 240)),
     colorDark: "#050816",
     colorLight: "#ffffff",
     correctLevel: window.QRCode.CorrectLevel.M
