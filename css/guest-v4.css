@@ -1,0 +1,87 @@
+/* Open Karaoke V4: movable mini launcher + one shared, compact control panel. */
+body.guest-page .guest-float-shell[hidden],
+body.guest-page .guest-float-panel[hidden] { display: none !important; }
+body.guest-page .guest-float-shell {
+  position: fixed; z-index: 10045; left: auto; top: auto;
+  width: max-content; max-width: calc(100vw - 20px); margin: 0;
+  -webkit-user-select: none; user-select: none;
+}
+body.guest-page .guest-float-button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 43px; min-width: 117px; max-width: min(210px,calc(100vw - 20px));
+  padding: 0 13px; border: 1px solid color-mix(in srgb, var(--guest-accent2-safe) 62%, transparent);
+  border-radius: 999px; color: var(--guest-text); background: var(--guest-panel-a);
+  box-shadow: 0 7px 26px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  font: 780 .76rem/1.1 var(--karaoke-ui-font,system-ui,sans-serif);
+  touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent;
+}
+body.guest-page .guest-float-button:active { cursor: grabbing; }
+body.guest-page .guest-float-button:focus-visible,
+body.guest-page .guest-float-close:focus-visible,
+body.guest-page .guest-float-panel button:focus-visible {
+  outline: 3px solid var(--guest-accent2-safe); outline-offset: 2px;
+}
+body.guest-page .guest-float-emoji { font-size: 1rem; line-height: 1; }
+body.guest-page .guest-float-heart { font-size: .78rem; }
+body.guest-page .guest-float-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.guest-page .guest-float-shell[data-turn="next"] .guest-float-button,
+body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-button {
+  border-color: var(--guest-accent2-safe);
+  box-shadow: 0 0 0 2px color-mix(in srgb,var(--guest-accent2-safe) 18%,transparent), 0 8px 26px rgba(0,0,0,.3);
+}
+body.guest-page .guest-float-panel {
+  position: fixed !important; z-index: 10044;
+  width: min(332px, calc(100vw - 20px)); max-height: min(410px, calc(100dvh - 22px));
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 13px; margin: 0; border: 1px solid var(--guest-border);
+  border-radius: 18px; color: var(--guest-text);
+  background: var(--guest-panel-a);
+  box-shadow: 0 16px 48px rgba(0,0,0,.43);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+body.guest-page .guest-float-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.guest-page .guest-float-heading-title { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+body.guest-page .guest-float-heading-title span { font-size: 1.1rem; }
+body.guest-page .guest-float-close {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px;
+  padding: 0; border: 1px solid var(--guest-border); border-radius: 10px;
+  background: var(--guest-panel-soft); color: var(--guest-text); font-size: 1.25rem; cursor: pointer;
+}
+body.guest-page #guestTurnStatus { display: flex !important; margin: 0; padding: 10px !important; border-radius: 12px; }
+body.guest-page #guestTurnStatus .guest-turn-status-text strong { font-size: .77rem; }
+body.guest-page #guestTurnStatus .guest-turn-status-text small { font-size: .68rem; }
+body.guest-page .guest-float-section-title {
+  color: var(--guest-muted-safe); font: 750 .7rem/1.2 var(--karaoke-ui-font,system-ui,sans-serif);
+}
+body.guest-page #guestReactionDock {
+  display: flex !important; position: static !important; inset: auto !important;
+  transform: none !important; justify-content: space-between; gap: 5px;
+  margin: 0 !important; padding: 0 !important; width: 100% !important;
+  box-shadow: none !important; border: 0 !important; border-radius: 0;
+  background: transparent !important;
+}
+body.guest-page #guestReactionDock .guest-reaction-label { display: none; }
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  width: min(48px, 18%); height: 43px; flex: 1 1 0;
+  font-size: 1.2rem; border-radius: 12px;
+}
+body.guest-page #guestOwnControls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0;
+  padding: 10px; border: 1px solid var(--guest-border); border-radius: 12px;
+  background: var(--guest-panel-soft);
+}
+body.guest-page #guestOwnControls[hidden] { display: none !important; }
+body.guest-page #guestOwnControls .guest-own-turn { width: 100%; font-size: .72rem; }
+body.guest-page #guestOwnControls button { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 7px 9px; font-size: .72rem; }
+/* No fixed bottom reaction bar: the floating button remains on every Guest tab. */
+@media (max-width: 620px) {
+  body.guest-page[data-guest-joined="true"] .page-shell.guest-shell {
+    padding-bottom: calc(85px + env(safe-area-inset-bottom)) !important;
+  }
+  body.guest-page .guest-feedback-toast { bottom: calc(77px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.guest-page .guest-float-button { transition: none !important; animation: none !important; }
+}

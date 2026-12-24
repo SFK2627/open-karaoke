@@ -6,8 +6,9 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#0b1020">
   <title>Open Karaoke - Guest</title>
-  <link rel="stylesheet" href="./css/style.css?v=20261224-live-reactions-v3">
+  <link rel="stylesheet" href="./css/style.css?v=20261224-drag-reactions-v4">
   <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
+  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-drag-reactions-v4">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -68,12 +69,6 @@
         </div>
       </article>
 
-      <div class="guest-turn-status" id="guestTurnStatus" data-status="idle" role="status" aria-live="polite">
-        <span class="guest-turn-status-icon" id="guestTurnStatusIcon">♪</span>
-        <div class="guest-turn-status-text"><strong id="guestTurnStatusTitle">Ready for karaoke?</strong><small id="guestTurnStatusDetail">Reserve a song to see your place in the queue.</small></div>
-        <button class="guest-alerts-enable" id="guestEnableNotifications" type="button" hidden>Enable alerts</button>
-      </div>
-
       <article class="panel guest-now-playing-card">
         <div class="section-heading guest-now-heading">
           <div>
@@ -85,21 +80,8 @@
         <div class="guest-now-body" id="guestNowBody">
           <div class="guest-now-placeholder">The current song will appear here when the Host starts playback.</div>
         </div>
-        <div class="guest-own-controls" id="guestOwnControls" hidden>
-          <span class="guest-own-turn">🎤 YOUR TURN</span>
-          <button class="btn btn-secondary guest-own-control-btn" id="guestPlayPauseBtn" type="button">⏸ Pause</button>
-          <button class="btn btn-danger guest-own-control-btn" id="guestSkipBtn" type="button">⏭ Skip My Song</button>
-        </div>
-      </article>
 
-      <div class="guest-reaction-dock" id="guestReactionDock" aria-label="Live reactions">
-        <span class="guest-reaction-label">React</span>
-        <button type="button" class="guest-reaction-btn" data-reaction="👏" aria-label="Clap reaction">👏</button>
-        <button type="button" class="guest-reaction-btn" data-reaction="❤️" aria-label="Heart reaction">❤️</button>
-        <button type="button" class="guest-reaction-btn" data-reaction="🔥" aria-label="Fire reaction">🔥</button>
-        <button type="button" class="guest-reaction-btn" data-reaction="🎤" aria-label="Microphone reaction">🎤</button>
-        <button type="button" class="guest-reaction-btn" data-reaction="😂" aria-label="Laugh reaction">😂</button>
-      </div>
+      </article>
 
       <nav class="guest-mobile-tabs" id="guestMobileTabs" aria-label="Guest controller sections">
         <button class="guest-tab-btn" type="button" data-guest-tab="watch">▶ <span>Watch</span></button>
@@ -149,12 +131,6 @@
         <div class="guest-watch-actions">
           <button class="btn btn-secondary guest-watch-action" id="watchResyncBtn" type="button">↻ Re-sync</button>
           <button class="btn btn-secondary guest-watch-action" id="watchFocusBtn" type="button">⛶ Focus</button>
-        </div>
-
-        <div class="guest-watch-singer-controls" id="watchSingerControls" hidden>
-          <span class="guest-own-turn">🎤 YOUR TURN</span>
-          <button class="btn btn-secondary guest-own-control-btn" id="watchPlayPauseBtn" type="button">⏸ Pause</button>
-          <button class="btn btn-danger guest-own-control-btn" id="watchSkipBtn" type="button">⏭ Skip My Song</button>
         </div>
 
         <p class="mini-note guest-watch-note">Sound plays on the TV. Your phone video is muted.</p>
@@ -232,6 +208,40 @@
     </section>
   </main>
 
+  <!-- V4: persistent, movable controls shared by Watch, Search, Queue and My Songs. -->
+  <div class="guest-float-shell" id="guestFloatShell" hidden>
+    <button id="guestFloatButton" class="guest-float-button" type="button" aria-label="Open reactions and your turn controls. Drag to move." aria-expanded="false" aria-controls="guestFloatPanel" title="Tap to open; drag to move">
+      <span class="guest-float-emoji" aria-hidden="true">&#127908;</span>
+      <span class="guest-float-label" id="guestFloatLabel">React &amp; Turn</span>
+      <span class="guest-float-heart" aria-hidden="true">&#10084;&#65039;</span>
+    </button>
+  </div>
+  <section class="guest-float-panel" id="guestFloatPanel" aria-label="Karaoke controls" hidden>
+    <div class="guest-float-heading">
+      <div class="guest-float-heading-title"><span aria-hidden="true">&#127908;</span><strong>Karaoke Controls</strong></div>
+      <button class="guest-float-close" id="guestFloatClose" type="button" aria-label="Minimize karaoke controls">&times;</button>
+    </div>
+      <div class="guest-turn-status" id="guestTurnStatus" data-status="idle" role="status" aria-live="polite">
+        <span class="guest-turn-status-icon" id="guestTurnStatusIcon">♪</span>
+        <div class="guest-turn-status-text"><strong id="guestTurnStatusTitle">Ready for karaoke?</strong><small id="guestTurnStatusDetail">Reserve a song to see your place in the queue.</small></div>
+        <button class="guest-alerts-enable" id="guestEnableNotifications" type="button" hidden>Enable alerts</button>
+      </div>
+        <div class="guest-own-controls" id="guestOwnControls" hidden>
+          <span class="guest-own-turn">🎤 YOUR TURN</span>
+          <button class="btn btn-secondary guest-own-control-btn" id="guestPlayPauseBtn" type="button">⏸ Pause</button>
+          <button class="btn btn-danger guest-own-control-btn" id="guestSkipBtn" type="button">⏭ Skip My Song</button>
+        </div>
+    <div class="guest-float-section-title">Send a reaction</div>
+      <div class="guest-reaction-dock" id="guestReactionDock" aria-label="Live reactions">
+        <span class="guest-reaction-label">React</span>
+        <button type="button" class="guest-reaction-btn" data-reaction="👏" aria-label="Clap reaction">👏</button>
+        <button type="button" class="guest-reaction-btn" data-reaction="❤️" aria-label="Heart reaction">❤️</button>
+        <button type="button" class="guest-reaction-btn" data-reaction="🔥" aria-label="Fire reaction">🔥</button>
+        <button type="button" class="guest-reaction-btn" data-reaction="🎤" aria-label="Microphone reaction">🎤</button>
+        <button type="button" class="guest-reaction-btn" data-reaction="😂" aria-label="Laugh reaction">😂</button>
+      </div>
+  </section>
+
   <div class="preview-modal" id="previewModal" hidden>
     <div class="preview-backdrop" data-close-preview></div>
     <section class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
@@ -265,6 +275,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261224-live-reactions-v3"></script>
+  <script type="module" src="./js/guest.js?v=20261224-drag-reactions-v4"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ import {
   onDisconnect,
   serverTimestamp,
   push
-} from "./firebase.js?v=20261224-live-reactions-v3";
+} from "./firebase.js?v=20261224-drag-reactions-v4";
 import {
   extractYouTubeVideoId,
   youtubeThumbnail,
@@ -100,6 +100,11 @@ const watchNowSingerPreview = document.querySelector("#watchNowSingerPreview");
 const watchNextSingerPreview = document.querySelector("#watchNextSingerPreview");
 const dedicationInput = document.querySelector("#dedicationInput");
 const guestReactionDock = document.querySelector("#guestReactionDock");
+const guestFloatShell = document.querySelector("#guestFloatShell");
+const guestFloatButton = document.querySelector("#guestFloatButton");
+const guestFloatPanel = document.querySelector("#guestFloatPanel");
+const guestFloatClose = document.querySelector("#guestFloatClose");
+const guestFloatLabel = document.querySelector("#guestFloatLabel");
 const guestTurnAlert = document.querySelector("#guestTurnAlert");
 const guestTurnAlertIcon = document.querySelector("#guestTurnAlertIcon");
 const guestTurnAlertTitle = document.querySelector("#guestTurnAlertTitle");
@@ -246,6 +251,7 @@ let queueSnapshotReady = false;
 let currentSongSnapshotReady = false;
 let guestToastTimer = null;
 const GUEST_SEARCH_HISTORY_KEY = "openKaraokeRecentSearches";
+const GUEST_FLOAT_POSITION_KEY = "openKaraokeGuestFloatPositionV4";
 // Precision thresholds are intentionally much tighter than the first Watch
 // build. Soft drift is corrected by briefly nudging the muted Guest player's
 // playback rate; larger drift uses a single seek. This avoids visible 1s+ lag
@@ -497,11 +503,217 @@ function updateTurnAwareness() {
   if (guestTurnStatusIcon) guestTurnStatusIcon.textContent = icon;
   if (guestTurnStatusTitle) guestTurnStatusTitle.textContent = title;
   if (guestTurnStatusDetail) guestTurnStatusDetail.textContent = detail;
+  setFloatingTurnLabel(state, title);
   if (stateKey !== lastTurnAwareness) {
     lastTurnAwareness = stateKey;
     if (alertKind) showTurnAlert(alertKind);
   }
 }
+
+// V4: A floating control is available on every Guest section after joining.
+// Positions are stored as viewport ratios so rotation and device changes remain safe.
+let floatPosition = null;
+let floatDrag = null;
+let floatSuppressClickUntil = 0;
+let floatPanelOpen = false;
+let floatResizeRaf = 0;
+
+function floatViewport() {
+  const visual = window.visualViewport;
+  return {
+    x: visual?.offsetLeft || 0,
+    y: visual?.offsetTop || 0,
+    width: visual?.width || window.innerWidth,
+    height: visual?.height || window.innerHeight
+  };
+}
+
+function floatLimits() {
+  const v = floatViewport();
+  const width = guestFloatButton?.offsetWidth || 148;
+  const height = guestFloatButton?.offsetHeight || 44;
+  const margin = 10;
+  const tabSpace = window.innerWidth <= 620 && document.body.dataset.guestJoined === "true" ? 78 : 12;
+  const x0 = v.x + margin;
+  const y0 = v.y + Math.min(55, Math.max(12, v.height / 8));
+  return {
+    x0, y0,
+    x1: Math.max(x0, v.x + v.width - width - margin),
+    y1: Math.max(y0, v.y + v.height - height - tabSpace),
+    viewport: v
+  };
+}
+
+function clampFloat(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function floatPositionFromRatios() {
+  const limits = floatLimits();
+  if (!floatPosition) return { x: limits.x1, y: limits.y1 };
+  return {
+    x: limits.x0 + (limits.x1 - limits.x0) * clampFloat(floatPosition.x, 0, 1),
+    y: limits.y0 + (limits.y1 - limits.y0) * clampFloat(floatPosition.y, 0, 1)
+  };
+}
+
+function storeFloatPosition(x, y, persist = false) {
+  const limits = floatLimits();
+  const safeX = clampFloat(x, limits.x0, limits.x1);
+  const safeY = clampFloat(y, limits.y0, limits.y1);
+  floatPosition = {
+    x: limits.x1 > limits.x0 ? (safeX - limits.x0) / (limits.x1 - limits.x0) : 1,
+    y: limits.y1 > limits.y0 ? (safeY - limits.y0) / (limits.y1 - limits.y0) : 1
+  };
+  if (guestFloatShell) {
+    guestFloatShell.style.left = `${safeX}px`;
+    guestFloatShell.style.top = `${safeY}px`;
+  }
+  if (persist) {
+    try { localStorage.setItem(GUEST_FLOAT_POSITION_KEY, JSON.stringify(floatPosition)); } catch {}
+  }
+  if (floatPanelOpen) placeFloatPanel();
+}
+
+function placeFloatPanel() {
+  if (!guestFloatPanel || !guestFloatButton || !floatPanelOpen) return;
+  const v = floatViewport();
+  const btn = guestFloatButton.getBoundingClientRect();
+  const gap = 9;
+  const margin = 10;
+  guestFloatPanel.style.maxHeight = `${Math.max(115, v.height - 2 * margin)}px`;
+  const panelWidth = guestFloatPanel.offsetWidth;
+  const naturalHeight = guestFloatPanel.offsetHeight;
+  const spaceAbove = Math.max(0, btn.top - v.y - margin - gap);
+  const spaceBelow = Math.max(0, v.y + v.height - btn.bottom - margin - gap);
+  const useAbove = spaceAbove >= Math.min(naturalHeight, 265) || spaceAbove >= spaceBelow;
+  const space = useAbove ? spaceAbove : spaceBelow;
+  guestFloatPanel.style.maxHeight = `${Math.max(95, Math.min(v.height - 2 * margin, space))}px`;
+  const panelHeight = guestFloatPanel.offsetHeight;
+  const left = clampFloat(btn.right - panelWidth, v.x + margin, v.x + v.width - panelWidth - margin);
+  const top = useAbove ? btn.top - gap - panelHeight : btn.bottom + gap;
+  guestFloatPanel.style.left = `${left}px`;
+  guestFloatPanel.style.top = `${clampFloat(top, v.y + margin, v.y + v.height - panelHeight - margin)}px`;
+}
+
+function arrangeFloat() {
+  if (!guestFloatShell || guestFloatShell.hidden) return;
+  const p = floatPositionFromRatios();
+  guestFloatShell.style.left = `${p.x}px`;
+  guestFloatShell.style.top = `${p.y}px`;
+  if (floatPanelOpen) placeFloatPanel();
+}
+
+function setFloatOpen(open) {
+  if (!guestFloatShell || guestFloatShell.hidden || !guestFloatPanel) return;
+  floatPanelOpen = Boolean(open);
+  guestFloatPanel.hidden = !floatPanelOpen;
+  guestFloatButton.setAttribute("aria-expanded", String(floatPanelOpen));
+  guestFloatShell.classList.toggle("is-open", floatPanelOpen);
+  if (floatPanelOpen) {
+    placeFloatPanel();
+    guestFloatClose?.focus({ preventScroll: true });
+  } else {
+    guestFloatButton.focus({ preventScroll: true });
+  }
+}
+
+function showFloatingController(show) {
+  if (!guestFloatShell || !guestFloatPanel) return;
+  if (!show) {
+    floatPanelOpen = false;
+    floatDrag = null;
+    guestFloatPanel.hidden = true;
+    guestFloatShell.hidden = true;
+    guestFloatButton.setAttribute("aria-expanded", "false");
+    return;
+  }
+  guestFloatShell.hidden = false;
+  arrangeFloat();
+}
+
+function setFloatingTurnLabel(state, title) {
+  if (!guestFloatLabel || !guestFloatButton) return;
+  let label = "React & Turn";
+  if (state === "turn") label = "Your Turn!";
+  else if (state === "next") label = "You're Next!";
+  else if (state === "waiting") label = String(title).replace(/^Your next song is /, "Song ");
+  guestFloatLabel.textContent = label;
+  guestFloatShell.dataset.turn = state;
+  guestFloatButton.setAttribute("aria-label", `${label}. Tap for karaoke controls; drag to move.`);
+  arrangeFloat();
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(GUEST_FLOAT_POSITION_KEY) || "null");
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    floatPosition = { x: clampFloat(saved.x, 0, 1), y: clampFloat(saved.y, 0, 1) };
+  }
+} catch {}
+
+guestFloatButton?.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || guestFloatShell.hidden) return;
+  const rect = guestFloatButton.getBoundingClientRect();
+  floatDrag = {
+    id: event.pointerId, x: event.clientX, y: event.clientY,
+    startLeft: rect.left, startTop: rect.top, moved: false
+  };
+  try { guestFloatButton.setPointerCapture(event.pointerId); } catch {}
+});
+guestFloatButton?.addEventListener("pointermove", event => {
+  if (!floatDrag || event.pointerId !== floatDrag.id) return;
+  const dx = event.clientX - floatDrag.x;
+  const dy = event.clientY - floatDrag.y;
+  if (!floatDrag.moved && Math.hypot(dx, dy) < 7) return;
+  floatDrag.moved = true;
+  event.preventDefault();
+  storeFloatPosition(floatDrag.startLeft + dx, floatDrag.startTop + dy);
+});
+function finishFloatDrag(event) {
+  if (!floatDrag || event.pointerId !== floatDrag.id) return;
+  if (floatDrag.moved) {
+    floatSuppressClickUntil = Date.now() + 450;
+    const p = floatPositionFromRatios();
+    storeFloatPosition(p.x, p.y, true);
+  }
+  floatDrag = null;
+  try { guestFloatButton?.releasePointerCapture(event.pointerId); } catch {}
+}
+guestFloatButton?.addEventListener("pointerup", finishFloatDrag);
+guestFloatButton?.addEventListener("pointercancel", finishFloatDrag);
+guestFloatButton?.addEventListener("lostpointercapture", event => {
+  if (floatDrag?.id === event.pointerId) floatDrag = null;
+});
+guestFloatButton?.addEventListener("click", event => {
+  if (Date.now() < floatSuppressClickUntil) {
+    event.preventDefault();
+    return;
+  }
+  setFloatOpen(!floatPanelOpen);
+});
+guestFloatButton?.addEventListener("keydown", event => {
+  if (!event.altKey || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  const pos = floatPositionFromRatios();
+  storeFloatPosition(pos.x + (event.key === "ArrowRight" ? 20 : event.key === "ArrowLeft" ? -20 : 0),
+    pos.y + (event.key === "ArrowDown" ? 20 : event.key === "ArrowUp" ? -20 : 0), true);
+});
+guestFloatClose?.addEventListener("click", () => setFloatOpen(false));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && floatPanelOpen) { event.preventDefault(); setFloatOpen(false); }
+});
+document.addEventListener("pointerdown", event => {
+  if (floatPanelOpen && !guestFloatPanel.contains(event.target) && !guestFloatShell.contains(event.target)) {
+    setFloatOpen(false);
+  }
+});
+const requestFloatArrange = () => {
+  if (floatResizeRaf) cancelAnimationFrame(floatResizeRaf);
+  floatResizeRaf = requestAnimationFrame(() => { floatResizeRaf = 0; arrangeFloat(); });
+};
+window.addEventListener("resize", requestFloatArrange);
+window.visualViewport?.addEventListener("resize", requestFloatArrange);
+window.visualViewport?.addEventListener("scroll", requestFloatArrange);
 
 function sendLiveReaction(emoji) {
   if (!activeSessionId || !db || !user?.uid || !activeName || roomPanel?.hidden) return null;
@@ -1276,6 +1488,7 @@ async function joinSession(sessionId, singerName) {
   joinPanel.hidden = true;
   roomPanel.hidden = false;
   document.body.dataset.guestJoined = "true";
+  showFloatingController(true);
   setGuestTab("search");
   window.scrollTo({ top: 0, behavior: "instant" });
   startWatchSyncTicker();
@@ -1682,7 +1895,8 @@ guestReactionDock?.addEventListener("click", event => {
     // In particular, the new RTDB rules must be deployed along with V3.
     if (Date.now() - reactionErrorNoticeAt > 9000) {
       reactionErrorNoticeAt = Date.now();
-      showGuestToast("Reaction couldn't send. Check your connection or ask the host for help.", { error: true });
+      const denied = String(error?.code || "").includes("permission-denied") || /permission.denied/i.test(String(error?.message || ""));
+      showGuestToast(denied ? "Reactions blocked. Ask the host to publish the V4 database rules." : "Reaction couldn't send. Check your connection.", { error: true });
     }
   });
 });
@@ -1958,6 +2172,7 @@ leaveBtn.addEventListener("click", async () => {
   roomPanel.hidden = true;
   joinPanel.hidden = false;
   document.body.dataset.guestJoined = "false";
+  showFloatingController(false);
   updateSelectedRoom();
   applyGuestTheme("classic");
   window.scrollTo({ top: 0, behavior: "instant" });
