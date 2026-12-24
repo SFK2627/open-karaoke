@@ -1,0 +1,239 @@
+/* Open Karaoke V10: restore the original mini QR behavior and keep
+   V9's full-height Host/Create layout unchanged. Pure UI overrides. */
+
+/* V9 incorrectly stretched the mini QR into a large card on both TV and Full.
+   The TV-only 100px corner target must stay in the RIGHT unused gutter. */
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner {
+  display:grid !important;
+  position:fixed !important;
+  inset:auto 10px 94px auto !important;
+  z-index:32 !important;
+  box-sizing:border-box !important;
+  width:100px !important;
+  max-width:100px !important;
+  min-width:0 !important;
+  height:auto !important;
+  padding:5px !important;
+  margin:0 !important;
+  gap:2px !important;
+  border-radius:8px !important;
+  border:1px solid color-mix(in srgb,var(--tv-accent,#d4b5fa) 40%,transparent) !important;
+  background:color-mix(in srgb,var(--tv-surface-b,#070f23) 94%,#000 6%) !important;
+  box-shadow:0 3px 12px rgba(0,0,0,.28) !important;
+  align-self:auto !important;
+  justify-self:auto !important;
+  grid-column:auto !important;
+  grid-row:auto !important;
+  overflow:hidden !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner-label {
+  font-size:7px !important; line-height:1.1 !important;
+  letter-spacing:.03em !important; font-weight:900 !important;
+  white-space:nowrap !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner-image {
+  width:100% !important; max-width:100% !important;
+  padding:2px !important; aspect-ratio:1 !important;
+  overflow:hidden !important; border-radius:5px !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner-room {
+  font-size:8px !important; line-height:1.1 !important;
+  letter-spacing:.03em !important;
+}
+/* No persistent corner QR in FULL VIDEO. Center idle QR and explicit Q
+   dialog are intentionally independent of this mini QR. */
+body.host-page.tv-mode.tv-full-mode #sessionPanel .tv-qr-corner {
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+@media (max-aspect-ratio:17/10) {
+  body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner {
+    display:none !important; /* no spare gutter */
+  }
+}
+@media (min-aspect-ratio:17/10) and (max-aspect-ratio:44/25) {
+  body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner {
+    width:86px !important; max-width:86px !important;
+  }
+}
+@media (max-height:510px) {
+  body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-qr-corner {
+    bottom:78px !important;
+  }
+}
+
+/* Minimal theme picker: hide old native SELECT visually but leave it as the
+   authoritative control for the existing Host/Firebase code. JS fallback:
+   if v10 JS fails to initialize, the native selects remain accessible. */
+body.host-page.tv-v10-theme-ready .tv-theme-control {
+  position:relative;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin:0 !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  height:auto !important;
+  gap:0 !important;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-control > select {
+  position:absolute !important;
+  width:1px !important; height:1px !important;
+  padding:0 !important; margin:0 !important;
+  opacity:0 !important;
+  overflow:hidden !important;
+  pointer-events:none !important;
+  clip-path:inset(50%) !important;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-control > span { display:none !important; }
+body.host-page:not(.tv-mode).tv-v10-theme-ready #sessionPanel .tv-theme-picker {
+  flex:0 1 auto !important;
+  width:clamp(120px,16vw,204px) !important;
+  max-width:204px !important;
+  min-width:0 !important;
+}
+body.host-page.tv-mode.tv-v10-theme-ready .tv-theme-quick {
+  width:clamp(94px,10vw,142px) !important;
+  min-width:0 !important;
+  max-width:142px !important;
+  height:auto !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  border:0 !important;
+  padding:0 !important;
+}
+body.host-page.tv-mode.tv-full-mode .tv-theme-quick { display:none !important; }
+body.host-page.tv-v10-theme-ready .tv-theme-launch {
+  appearance:none !important; -webkit-appearance:none !important;
+  display:flex !important; align-items:center; justify-content:space-between;
+  gap:7px !important;
+  width:100% !important; min-width:0 !important;
+  height:36px !important; min-height:36px !important;
+  border:0 !important; border-radius:10px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  padding:5px 8px !important; margin:0 !important;
+  color:var(--theme-picker-text,var(--tv-text,#e5e7eb)) !important;
+  font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  text-shadow:none !important;
+  cursor:pointer;
+  transition:background-color .16s ease, box-shadow .16s ease;
+  outline:none;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-launch:hover,
+body.host-page.tv-v10-theme-ready .tv-theme-launch[aria-expanded="true"] {
+  background:color-mix(in srgb,var(--theme-picker-accent,#a78bfa) 17%,transparent) !important;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-launch:focus-visible,
+body.host-page.tv-v10-theme-ready.tv-remote-active .tv-theme-launch:focus {
+  outline:2px solid var(--theme-picker-accent,#fde68a) !important;
+  outline-offset:1px !important;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-launch:disabled { opacity:.5; cursor:wait; }
+body.host-page.tv-v10-theme-ready .tv-theme-palette {
+  width:17px; height:17px; flex:0 0 17px;
+  color:var(--theme-picker-accent,var(--tv-accent,#c4b5fd));
+}
+body.host-page.tv-v10-theme-ready .tv-theme-name {
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  flex:1 1 auto; min-width:0; text-align:left;
+  color:inherit !important; font-size:inherit !important;
+  font-weight:700 !important; letter-spacing:normal !important;
+  text-transform:none !important;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-chevron {
+  width:13px; height:13px; flex:0 0 13px;
+  opacity:.7; transition:transform .15s ease;
+}
+body.host-page.tv-v10-theme-ready .tv-theme-launch[aria-expanded="true"] .tv-theme-chevron { transform:rotate(180deg); }
+body.host-page.tv-mode.tv-v10-theme-ready .tv-theme-launch-quick {
+  height:38px !important; min-height:38px !important;
+  font-size:11px !important; padding:5px 6px !important;
+}
+@media (max-width:620px) {
+  body.host-page:not(.tv-mode).tv-v10-theme-ready #sessionPanel .tv-theme-picker {
+    width:clamp(104px,31vw,134px) !important; max-width:134px !important;
+  }
+  body.host-page.tv-v10-theme-ready .tv-theme-launch {
+    height:34px !important; min-height:34px !important;
+    font-size:11px !important; padding:5px 4px !important; gap:4px !important;
+  }
+  body.host-page.tv-v10-theme-ready .tv-theme-palette { width:15px;height:15px;flex-basis:15px; }
+}
+
+/* The theme menu is portalled to <body> (not clipped by the no-scroll player).
+   Its own list scrolls; the Host page and player never scroll. */
+body.host-page .tv-theme-menu-v10[hidden] { display:none !important; }
+body.host-page .tv-theme-menu-v10 {
+  position:fixed !important; z-index:2147483000 !important;
+  box-sizing:border-box !important;
+  display:flex; flex-direction:column;
+  width:min(310px,calc(100vw - 16px)) !important;
+  max-height:min(405px,calc(100dvh - 16px)) !important;
+  border:1px solid rgba(199,209,229,.17) !important;
+  border-radius:14px !important;
+  background:rgba(17,25,42,.97) !important;
+  color:#f7f9ff !important;
+  box-shadow:0 16px 46px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03) !important;
+  overflow:hidden !important;
+  font:500 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  text-shadow:none !important;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+body.host-page .tv-theme-menu-title {
+  display:flex; justify-content:space-between; align-items:center;
+  flex:0 0 auto; padding:13px 15px 10px;
+  color:#aab5cb; font-size:10px; font-weight:800; letter-spacing:.13em;
+}
+body.host-page .tv-theme-menu-count {
+  display:inline-grid; place-items:center;
+  border-radius:6px; min-width:26px; height:19px;
+  color:#cad7ee; background:rgba(255,255,255,.075);
+  letter-spacing:normal;
+}
+body.host-page .tv-theme-menu-options {
+  overflow-y:auto !important; overflow-x:hidden !important;
+  overscroll-behavior:contain; scrollbar-width:thin;
+  padding:3px 7px 9px; min-height:0; flex:1 1 auto;
+}
+body.host-page .tv-theme-choice {
+  appearance:none !important; -webkit-appearance:none !important;
+  display:flex !important; align-items:center !important; gap:10px;
+  width:100%; height:41px; min-height:41px; margin:1px 0; padding:7px 11px;
+  border:0 !important; border-radius:9px !important;
+  text-align:left; background:transparent !important;
+  color:#e5eaf5 !important;
+  font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  cursor:pointer;
+}
+body.host-page .tv-theme-choice:hover,
+body.host-page .tv-theme-choice:focus-visible,
+body.host-page .tv-theme-choice.tv-theme-choice-highlighted {
+  outline:none !important; background:rgba(154,171,207,.14) !important;
+}
+body.host-page .tv-theme-choice[aria-selected="true"] {
+  background:rgba(151,132,230,.15) !important;
+  color:#fff !important;
+}
+body.host-page .tv-theme-choice[aria-selected="true"]:focus-visible { outline:2px solid rgba(213,199,255,.65) !important; outline-offset:-2px !important; }
+body.host-page .tv-theme-choice-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.host-page .tv-theme-swatch {
+  display:flex; flex:0 0 30px; align-items:center; padding:2px;
+  width:30px; height:22px; border-radius:7px;
+  background:var(--swatch-bg,#222a43); overflow:hidden;
+  border:1px solid rgba(255,255,255,.14);
+}
+body.host-page .tv-theme-swatch i {
+  display:block; width:12px; height:12px; border-radius:50%;
+  background:var(--swatch-accent,#d1b0fa); margin-left:1px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.25);
+}
+body.host-page .tv-theme-choice-check { color:#d4b8ff; font-weight:900; font-size:16px; width:16px; text-align:center; }
+@media (prefers-reduced-motion:reduce) {
+  body.host-page .tv-theme-chevron,
+  body.host-page .tv-theme-launch { transition:none !important; }
+}

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
   <link rel="stylesheet" href="./css/host-v8.css?v=20261224-clean-icons-v8">
   <link rel="stylesheet" href="./css/host-v9.css?v=20261224-qr-dashboard-v9">
+  <link rel="stylesheet" href="./css/host-v10.css?v=20261224-qr-theme-v10">
 </head>
 <body class="host-page">
   <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
@@ -100,8 +101,7 @@
             <h2 id="sessionCode">—</h2>
           </div>
           <div class="session-actions-final">
-            <label class="tv-theme-picker" for="tvThemeSelect">
-              <span>TV Theme</span>
+            <div class="tv-theme-picker tv-theme-control" aria-label="TV Theme Selector">
               <select id="tvThemeSelect" aria-label="TV Theme">
                 <option value="classic">Classic Videoke</option>
                 <option value="neon">Neon Night</option>
@@ -133,7 +133,12 @@
                 <option value="aurora">Aurora</option>
                 <option value="handwritten">Handwritten</option>
               </select>
-            </label>
+              <button type="button" class="tv-theme-launch" id="tvThemeTriggerNormal" aria-haspopup="listbox" aria-controls="tvThemeMenuV10" aria-expanded="false" title="Choose TV Theme">
+                <svg class="tv-theme-palette" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1.8-2.9 1.7 1.7 0 0 1 1.5-2.6h.8A2.9 2.9 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="12" r=".75" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r=".75" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r=".75" fill="currentColor" stroke="none"/><circle cx="17" cy="12" r=".75" fill="currentColor" stroke="none"/></svg>
+                <span class="tv-theme-name" id="tvThemeNameNormal">Classic Videoke</span>
+                <svg class="tv-theme-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
             <button class="btn btn-ghost btn-small host-icon-only" id="copyCodeBtn" type="button" aria-label="Copy session code" title="Copy session code"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-copy"></use></svg></button>
             <button class="btn btn-secondary btn-small host-icon-only" id="lockHostBtn" type="button" aria-label="Lock Host" title="Lock Host"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-lock"></use></svg></button>
           </div>
@@ -160,8 +165,7 @@
             <span><b>NEXT</b><strong id="tvNextSingerPreview">Waiting…</strong></span>
           </div>
           <div class="tv-header-actions">
-            <label class="tv-theme-quick" title="Change TV theme">
-              <span>🎨</span>
+            <div class="tv-theme-quick tv-theme-control" title="Change TV theme">
               <select id="tvThemeQuickSelect" aria-label="TV Theme in TV Mode">
                 <option value="classic">Classic</option>
                 <option value="neon">Neon</option>
@@ -193,7 +197,12 @@
                 <option value="aurora">Aurora</option>
                 <option value="handwritten">Handwritten</option>
               </select>
-            </label>
+              <button type="button" class="tv-theme-launch tv-theme-launch-quick" id="tvThemeTriggerQuick" aria-haspopup="listbox" aria-controls="tvThemeMenuV10" aria-expanded="false" title="Choose TV Theme">
+                <svg class="tv-theme-palette" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1.8-2.9 1.7 1.7 0 0 1 1.5-2.6h.8A2.9 2.9 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="12" r=".75" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r=".75" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r=".75" fill="currentColor" stroke="none"/><circle cx="17" cy="12" r=".75" fill="currentColor" stroke="none"/></svg>
+                <span class="tv-theme-name" id="tvThemeNameQuick">Classic</span>
+                <svg class="tv-theme-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
             <button class="tv-icon-btn tv-full-toggle host-icon-only" id="tvFullToggleBtn" type="button" title="Switch to Full Video Mode (V)" aria-label="Switch to Full Video Mode" aria-pressed="false"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-maximize"></use></svg></button>
             <button class="tv-icon-btn host-icon-only" id="tvQrToggleBtn" type="button" title="Show guest QR (Q)" aria-label="Show QR code"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-qr"></use></svg></button>
             <button class="tv-icon-btn host-icon-only" id="tvExitBtn" type="button" title="Exit TV mode (F)" aria-label="Exit TV mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-exit"></use></svg></button>
@@ -472,8 +481,13 @@
     </div>
   </div>
 
+  <div class="tv-theme-menu-v10" id="tvThemeMenuV10" role="listbox" tabindex="-1" aria-label="Choose TV Theme" hidden>
+    <div class="tv-theme-menu-title" aria-hidden="true"><span>TV THEMES</span><span class="tv-theme-menu-count">29</span></div>
+    <div class="tv-theme-menu-options" id="tvThemeMenuOptionsV10"></div>
+  </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="./js/host.js?v=20261224-qr-dashboard-v9"></script>
   <script defer src="./js/host-v9.js?v=20261224-qr-dashboard-v9"></script>
+  <script defer src="./js/host-v10.js?v=20261224-qr-theme-v10"></script>
 </body>
 </html>
