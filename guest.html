@@ -8,7 +8,7 @@
   <title>Open Karaoke - Guest</title>
   <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
   <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
-  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-center-burst-v5">
+  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-icon-launcher-v6">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -211,9 +211,8 @@
   <!-- V4: persistent, movable controls shared by Watch, Search, Queue and My Songs. -->
   <div class="guest-float-shell" id="guestFloatShell" hidden>
     <button id="guestFloatButton" class="guest-float-button" type="button" aria-label="Open reactions and your turn controls. Drag to move." aria-expanded="false" aria-controls="guestFloatPanel" title="Tap to open; drag to move">
-      <span class="guest-float-emoji" aria-hidden="true">&#127908;</span>
-      <span class="guest-float-label" id="guestFloatLabel">React &amp; Turn</span>
-      <span class="guest-float-heart" aria-hidden="true">&#10084;&#65039;</span>
+      <img class="guest-float-icon" src="./assets/icons/karaoke-float-v6.png" width="48" height="48" alt="" aria-hidden="true" draggable="false" decoding="async">
+      <span class="guest-visually-hidden guest-float-label" id="guestFloatLabel">React &amp; Turn</span>
     </button>
   </div>
   <div class="guest-float-modal" id="guestFloatModal" hidden>
@@ -278,6 +277,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261224-center-burst-v5"></script>
+  <script type="module" src="./js/guest.js?v=20261224-icon-launcher-v6"></script>
 </body>
 </html>

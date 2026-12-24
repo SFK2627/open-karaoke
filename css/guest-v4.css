@@ -1,4 +1,4 @@
-/* Open Karaoke V5: draggable mini launcher + centered, accessible focus modal. */
+/* Open Karaoke V6: borderless karaoke icon launcher + V5 centered focus modal. */
 body.guest-page .guest-float-shell[hidden],
 body.guest-page .guest-float-panel[hidden] { display: none !important; }
 body.guest-page .guest-float-shell {
@@ -7,13 +7,12 @@ body.guest-page .guest-float-shell {
   -webkit-user-select: none; user-select: none;
 }
 body.guest-page .guest-float-button {
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-  height: 43px; min-width: 117px; max-width: min(210px,calc(100vw - 20px));
-  padding: 0 13px; border: 1px solid color-mix(in srgb, var(--guest-accent2-safe) 62%, transparent);
-  border-radius: 999px; color: var(--guest-text); background: var(--guest-panel-a);
-  box-shadow: 0 7px 26px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.12);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  font: 780 .76rem/1.1 var(--karaoke-ui-font,system-ui,sans-serif);
+  position: relative; display: grid; place-items: center;
+  box-sizing: border-box; width: 50px; height: 50px; min-width: 50px; max-width: 50px;
+  padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; color: inherit;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  -webkit-appearance: none; appearance: none;
   touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent;
 }
 body.guest-page .guest-float-button:active { cursor: grabbing; }
@@ -22,13 +21,34 @@ body.guest-page .guest-float-close:focus-visible,
 body.guest-page .guest-float-panel button:focus-visible {
   outline: 3px solid var(--guest-accent2-safe); outline-offset: 2px;
 }
-body.guest-page .guest-float-emoji { font-size: 1rem; line-height: 1; }
-body.guest-page .guest-float-heart { font-size: .78rem; }
-body.guest-page .guest-float-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.guest-page .guest-float-shell[data-turn="next"] .guest-float-button,
-body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-button {
-  border-color: var(--guest-accent2-safe);
-  box-shadow: 0 0 0 2px color-mix(in srgb,var(--guest-accent2-safe) 18%,transparent), 0 8px 26px rgba(0,0,0,.3);
+body.guest-page .guest-float-icon {
+  display: block; width: 48px; height: 48px; object-fit: contain;
+  pointer-events: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(186,83,255,.28));
+  transition: transform .16s ease, filter .18s ease;
+}
+body.guest-page .guest-float-button:active .guest-float-icon { transform: scale(.94); }
+body.guest-page .guest-float-button:hover .guest-float-icon {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.48)) drop-shadow(0 0 8px rgba(224,103,255,.54));
+}
+body.guest-page .guest-float-label {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+  clip: rect(0,0,0,0) !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+/* Your-turn awareness stays subtle without putting a ring or border around the icon. */
+body.guest-page .guest-float-shell[data-turn="next"] .guest-float-icon,
+body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-icon {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)) drop-shadow(0 0 9px rgba(255,195,65,.76));
+  animation: karaokeFloatAttention 2.4s ease-in-out infinite;
+}
+body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-icon {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)) drop-shadow(0 0 11px rgba(255,108,143,.8));
+}
+@keyframes karaokeFloatAttention {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 /* The button is free to move, but the modal is NEVER anchored to it. */
 body.guest-page .guest-float-modal[hidden] { display: none !important; }
@@ -107,6 +127,7 @@ body.guest-page #guestOwnControls button { flex: 1 1 0; min-width: 0; min-height
 }
 @media (prefers-reduced-motion: reduce) {
   body.guest-page .guest-float-button,
+  body.guest-page .guest-float-icon,
   body.guest-page .guest-float-panel,
   body.guest-page .guest-float-backdrop { transition: none !important; animation: none !important; }
 }
