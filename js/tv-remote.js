@@ -114,8 +114,19 @@ export function createTvRemoteControls(actions) {
     if (!preserveGuard) sync();
     if (!restore) return;
     if (focusOn(focusBeforeMenu)) return;
-    if (document.body.classList.contains('tv-mode')) focusOn(tvTrigger);
-    else focusOn(normalTrigger);
+    restoreHostFocus();
+  }
+
+  // Menu has no visible trigger in V8. Keep OK/Menu remote access and restore
+  // focus to a real control (or the TV canvas) rather than an invisible button.
+  function restoreHostFocus() {
+    if (document.body.classList.contains('tv-mode')) {
+      document.body.tabIndex = -1;
+      try { document.body.focus({ preventScroll: true }); } catch { document.body.focus(); }
+    } else {
+      focusOn(document.getElementById('fullscreenBtn')) ||
+      focusOn(document.getElementById('fullModeBtn'));
+    }
   }
 
   function showPinKeypad(which) {
@@ -217,8 +228,7 @@ export function createTvRemoteControls(actions) {
     } finally {
       sync();
       if (action !== 'qr' || qrOverlay?.hidden) {
-        if (document.body.classList.contains('tv-mode')) focusOn(tvTrigger);
-        else focusOn(normalTrigger);
+        restoreHostFocus();
       }
     }
   }
@@ -240,7 +250,7 @@ export function createTvRemoteControls(actions) {
     if (key === 'ArrowRight' || key === 'Right' || code === 39 || (isAndroidTv && code === 22 && key === 'Unidentified')) return 'right';
     if (['Enter', 'Select', 'Accept', 'OK'].includes(key) || code === 13 || (isTvDevice && [23, 66].includes(code))) return 'ok';
     if (['Escape', 'Backspace', 'GoBack', 'BrowserBack', 'Back'].includes(key) || [4, 8, 27, 461, 10009].includes(code)) return 'back';
-    if (['ContextMenu', 'Menu'].includes(key) || ([82, 93].includes(code) && (isTvDevice || key === 'Unidentified' || !key))) return 'menu';
+    if (['ContextMenu', 'Menu', 'm', 'M'].includes(key) || ([82, 93].includes(code) && (isTvDevice || key === 'Unidentified' || !key))) return 'menu';
     if (['MediaPlayPause', 'MediaPlay', 'MediaPause'].includes(key) || [179, 10252, 415, 19].includes(code) && !['up','down'].includes(key)) return 'media';
     return null;
   }
@@ -268,6 +278,8 @@ export function createTvRemoteControls(actions) {
       return; // In Normal Mode, allow the TV/browser to handle Back.
     }
     if (meaning === 'menu') {
+      // Letter shortcut must not interrupt PIN entry or any editable field.
+      if (['m', 'M'].includes(event.key) && isTyping) return;
       if (!menuIsAvailable()) return;
       event.preventDefault(); event.stopImmediatePropagation();
       if (qrOpen) actions.closeQr();

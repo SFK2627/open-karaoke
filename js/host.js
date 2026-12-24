@@ -186,6 +186,7 @@ function renderScoringToggle() {
   scoringToggleBtn.title = scoringEnabled
     ? "Karaoke scoring ON — click to turn off (entertainment only)"
     : "Karaoke scoring OFF — click to turn on (entertainment only)";
+  scoringToggleBtn.setAttribute("aria-label", scoringEnabled ? "Karaoke scoring ON, turn off" : "Karaoke scoring OFF, turn on");
   const state = scoringToggleBtn.querySelector(".scoring-toggle-state");
   if (state) state.textContent = scoringEnabled ? "ON" : "OFF";
 }
@@ -1097,7 +1098,12 @@ function renderHistory() {
 
 function renderReservationState(locked) {
   reservationsLocked = locked === true;
-  lockReservationsBtn.textContent = reservationsLocked ? "🔓 Open Reservations" : "🔒 Lock Reservations";
+  const lockLabel = reservationsLocked ? "Open reservations" : "Lock reservations";
+  lockReservationsBtn.setAttribute("aria-label", lockLabel);
+  lockReservationsBtn.title = lockLabel;
+  lockReservationsBtn.setAttribute("aria-pressed", String(reservationsLocked));
+  const lockUse = lockReservationsBtn.querySelector("use");
+  if (lockUse) lockUse.setAttribute("href", reservationsLocked ? "#host-icon-unlock" : "#host-icon-lock");
   hostQueueNotice.hidden = !reservationsLocked;
   hostQueueNotice.textContent = reservationsLocked ? "🔒 New guest reservations are currently locked. Existing songs remain in the queue." : "";
 }
@@ -1861,6 +1867,11 @@ function setQrOverlay(open) {
   if (!tvQrOverlay) return;
   tvQrOverlay.hidden = !open;
   document.body.classList.toggle("qr-overlay-open", open);
+  if (tvQrToggleBtn) {
+    tvQrToggleBtn.setAttribute("aria-label", open ? "Hide QR code" : "Show QR code");
+    tvQrToggleBtn.title = open ? "Hide guest QR (Q)" : "Show guest QR (Q)";
+    tvQrToggleBtn.setAttribute("aria-pressed", String(open));
+  }
   if (open) {
     // The QR is a real dialog. Make Q/Escape work immediately after opening.
     tvQrCloseBtn?.focus({ preventScroll: true });
@@ -1881,8 +1892,9 @@ function setFullModeEnabled(enabled) {
   if (tvFullToggleBtn) {
     tvFullToggleBtn.setAttribute("aria-pressed", String(active));
     tvFullToggleBtn.title = active ? "Return to standard TV Mode (V)" : "Switch to full video (V)";
-    const label = tvFullToggleBtn.querySelector("span");
-    if (label) label.textContent = active ? "TV View" : "Full";
+    tvFullToggleBtn.setAttribute("aria-label", active ? "Return to standard TV Mode" : "Switch to Full Video Mode");
+    const use = tvFullToggleBtn.querySelector("use");
+    if (use) use.setAttribute("href", active ? "#host-icon-minimize" : "#host-icon-maximize");
   }
   scheduleTvMarqueeRefresh();
   remoteControls?.sync();
@@ -1902,7 +1914,7 @@ function setFullModeEnabled(enabled) {
 async function enterTvMode({ full = false } = {}) {
   document.body.classList.add("tv-mode");
   setFullModeEnabled(full);
-  fullscreenBtn.textContent = "⛶ Exit TV";
+  updateHostTvButton(true);
   scheduleTvMarqueeRefresh();
   renderSingerPreview();
   showDedicationForSong(currentSong);
@@ -1924,7 +1936,7 @@ async function exitTvMode() {
   document.body.classList.remove("tv-mode");
   document.body.removeAttribute("tabindex");
   scheduleTvMarqueeRefresh();
-  fullscreenBtn.textContent = "📺 TV Mode";
+  updateHostTvButton(false);
   remoteControls?.sync();
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -1947,12 +1959,35 @@ async function toggleFullMode() {
   }
 }
 
+function updateHostTvButton(inTvMode) {
+  if (!fullscreenBtn) return;
+  const label = inTvMode ? "Exit TV Mode (F)" : "Enter TV Mode (F)";
+  fullscreenBtn.title = label;
+  fullscreenBtn.setAttribute("aria-label", label);
+  const use = fullscreenBtn.querySelector("use");
+  if (use) use.setAttribute("href", inTvMode ? "#host-icon-exit" : "#host-icon-tv");
+}
+
 async function copyText(text, button) {
   try {
     await navigator.clipboard.writeText(text);
-    const old = button.textContent;
-    button.textContent = "Copied!";
-    setTimeout(() => { button.textContent = old; }, 1200);
+    if (button.classList.contains("host-icon-only")) {
+      const use = button.querySelector("use");
+      const original = use?.getAttribute("href");
+      const originalLabel = button.getAttribute("aria-label") || "Copy";
+      if (use) use.setAttribute("href", "#host-icon-check");
+      button.setAttribute("aria-label", "Copied!");
+      button.title = "Copied!";
+      window.setTimeout(() => {
+        if (use && original) use.setAttribute("href", original);
+        button.setAttribute("aria-label", originalLabel);
+        button.title = originalLabel;
+      }, 1200);
+    } else {
+      const originalText = button.textContent;
+      button.textContent = "Copied!";
+      window.setTimeout(() => { button.textContent = originalText; }, 1200);
+    }
   } catch {
     window.prompt("Copy this:", text);
   }
@@ -2308,7 +2343,7 @@ document.addEventListener("fullscreenchange", () => {
     cancelSongIntro();
     setFullModeEnabled(false);
   }
-  fullscreenBtn.textContent = fullscreen ? "⛶ Exit TV" : "📺 TV Mode";
+  updateHostTvButton(fullscreen);
   if (!fullscreen && !document.body.classList.contains("tv-mode")) {
     setQrOverlay(false);
     document.body.removeAttribute("tabindex");

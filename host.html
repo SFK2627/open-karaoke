@@ -6,15 +6,35 @@
   <meta name="theme-color" content="#0b1020">
   <title>Open Karaoke - Host</title>
   <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
+  <link rel="stylesheet" href="./css/host-v8.css?v=20261224-clean-icons-v8">
 </head>
 <body class="host-page">
+  <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
+  <svg class="host-icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <symbol id="host-icon-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></symbol>
+    <symbol id="host-icon-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></symbol>
+    <symbol id="host-icon-minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3m18 0h-5V3M3 16h5v5m8 0v-5h5"/></symbol>
+    <symbol id="host-icon-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M15 14h2v2h-2zm4 0h2v3h-2zm-5 5h3v2h-3zm5 1h2"/></symbol>
+    <symbol id="host-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></symbol>
+    <symbol id="host-icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8m-4-4v4M7 4h10v7a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4"/></symbol>
+    <symbol id="host-icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="host-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="host-icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="host-icon-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-1.9"/></symbol>
+    <symbol id="host-icon-skip-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5 8 12l10 7V5ZM5 5v14"/></symbol>
+    <symbol id="host-icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="host-icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="host-icon-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="host-icon-skip-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 5 10 7-10 7V5Zm13 0v14"/></symbol>
+    <symbol id="host-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16m-10-3h4m-8 3 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+  </svg>
+
   <header class="topbar">
     <a class="brand" href="./index.html">🎤 <span>Open Karaoke</span></a>
     <div class="topbar-actions">
-      <button class="btn btn-ghost btn-small" id="fullscreenBtn" type="button" hidden>📺 TV Mode</button>
-      <button class="btn btn-ghost btn-small" id="fullModeBtn" type="button" hidden>⛶ Full Mode</button>
-      <button class="btn btn-ghost btn-small" id="remoteMenuBtn" type="button" hidden aria-haspopup="dialog" aria-controls="tvRemoteOverlay">🎮 Remote Menu</button>
-      <button class="btn btn-ghost btn-small host-scoring-toggle" id="scoringToggleBtn" type="button" aria-pressed="true" title="Turn karaoke entertainment scoring off" hidden>🏆 Scoring <span class="scoring-toggle-state">ON</span></button>
+      <button class="btn btn-ghost btn-small host-icon-only" id="fullscreenBtn" type="button" hidden title="Enter TV Mode (F)" aria-label="Enter TV Mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-tv"></use></svg></button>
+      <button class="btn btn-ghost btn-small host-icon-only" id="fullModeBtn" type="button" hidden title="Full Video Mode (V)" aria-label="Full Video Mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-maximize"></use></svg></button>
+      <button class="btn btn-ghost btn-small host-scoring-toggle host-icon-only" id="scoringToggleBtn" type="button" aria-pressed="true" aria-label="Karaoke scoring on" title="Turn karaoke entertainment scoring off" hidden><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-trophy"></use></svg><span class="scoring-toggle-state host-sr-only">ON</span></button>
       <div class="status-pill" id="connectionStatus" data-state="loading">Connecting…</div>
     </div>
   </header>
@@ -113,8 +133,8 @@
                 <option value="handwritten">Handwritten</option>
               </select>
             </label>
-            <button class="btn btn-ghost btn-small" id="copyCodeBtn" type="button">Copy Code</button>
-            <button class="btn btn-secondary btn-small" id="lockHostBtn" type="button">🔐 Lock Host</button>
+            <button class="btn btn-ghost btn-small host-icon-only" id="copyCodeBtn" type="button" aria-label="Copy session code" title="Copy session code"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-copy"></use></svg></button>
+            <button class="btn btn-secondary btn-small host-icon-only" id="lockHostBtn" type="button" aria-label="Lock Host" title="Lock Host"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-lock"></use></svg></button>
           </div>
         </div>
 
@@ -173,10 +193,9 @@
                 <option value="handwritten">Handwritten</option>
               </select>
             </label>
-            <button class="tv-icon-btn tv-remote-trigger" id="tvRemoteMenuBtn" type="button" title="Remote controls (OK / Menu)" aria-haspopup="dialog" aria-controls="tvRemoteOverlay">☷ <span>Menu</span></button>
-            <button class="tv-icon-btn tv-full-toggle" id="tvFullToggleBtn" type="button" title="Switch to full video (V)" aria-pressed="false">⛶ <span>Full</span></button>
-            <button class="tv-icon-btn" id="tvQrToggleBtn" type="button" title="Show guest QR (Q)">▦ <span>QR</span></button>
-            <button class="tv-icon-btn" id="tvExitBtn" type="button" title="Exit TV mode (F)">⛶ <span>Exit</span></button>
+            <button class="tv-icon-btn tv-full-toggle host-icon-only" id="tvFullToggleBtn" type="button" title="Switch to Full Video Mode (V)" aria-label="Switch to Full Video Mode" aria-pressed="false"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-maximize"></use></svg></button>
+            <button class="tv-icon-btn host-icon-only" id="tvQrToggleBtn" type="button" title="Show guest QR (Q)" aria-label="Show QR code"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-qr"></use></svg></button>
+            <button class="tv-icon-btn host-icon-only" id="tvExitBtn" type="button" title="Exit TV mode (F)" aria-label="Exit TV mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-exit"></use></svg></button>
           </div>
         </div>
 
@@ -231,11 +250,11 @@
 
         <div class="tv-retro-bar" id="tvRetroBar">
           <div class="host-player-controls host-player-controls-final tv-retro-controls">
-            <button class="btn btn-secondary" id="previousBtn" type="button"><span class="tv-control-icon">⏮</span><span class="tv-control-label">PREV</span></button>
-            <button class="btn btn-primary" id="playBtn" type="button"><span class="tv-control-icon">▶</span><span class="tv-control-label">PLAY</span></button>
-            <button class="btn btn-secondary" id="pauseBtn" type="button"><span class="tv-control-icon">⏸</span><span class="tv-control-label">PAUSE</span></button>
-            <button class="btn btn-secondary" id="stopBtn" type="button"><span class="tv-control-icon">⏹</span><span class="tv-control-label">STOP</span></button>
-            <button class="btn btn-primary" id="nextBtn" type="button"><span class="tv-control-icon">⏭</span><span class="tv-control-label">NEXT</span></button>
+            <button class="btn btn-secondary host-icon-only" id="previousBtn" type="button" aria-label="Previous song" title="Previous song"><svg class="host-svg-icon tv-control-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-skip-back"></use></svg></button>
+            <button class="btn btn-primary host-icon-only" id="playBtn" type="button" aria-label="Play song" title="Play song"><svg class="host-svg-icon tv-control-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-play"></use></svg></button>
+            <button class="btn btn-secondary host-icon-only" id="pauseBtn" type="button" aria-label="Pause song" title="Pause song"><svg class="host-svg-icon tv-control-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-pause"></use></svg></button>
+            <button class="btn btn-secondary host-icon-only" id="stopBtn" type="button" aria-label="Stop song" title="Stop song"><svg class="host-svg-icon tv-control-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-stop"></use></svg></button>
+            <button class="btn btn-primary host-icon-only" id="nextBtn" type="button" aria-label="Next song" title="Next song"><svg class="host-svg-icon tv-control-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-skip-forward"></use></svg></button>
           </div>
 
           <div class="now-playing-host tv-retro-info">
@@ -314,7 +333,7 @@
           <span><kbd>Q</kbd> QR</span>
           <span><kbd>F</kbd> TV Mode</span>
           <span><kbd>V</kbd> Full Video</span>
-          <span><kbd>OK</kbd> Remote Menu</span>
+          <span><kbd>M / Menu</kbd> Controls</span>
         </div>
 
         <div class="volume-row">
@@ -349,7 +368,7 @@
         <label class="field-label" for="guestLink">Guest link</label>
         <div class="copy-row">
           <input id="guestLink" type="text" readonly>
-          <button class="btn btn-secondary" id="copyLinkBtn" type="button">Copy</button>
+          <button class="btn btn-secondary host-icon-only" id="copyLinkBtn" type="button" aria-label="Copy guest link" title="Copy guest link"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-copy"></use></svg></button>
         </div>
         <p class="mini-note">Multiple Android/iPhone guests can use this same session link simultaneously.</p>
       </aside>
@@ -361,7 +380,7 @@
             <h2>Up Next</h2>
           </div>
           <div class="host-queue-actions">
-            <button class="btn btn-secondary" id="lockReservationsBtn" type="button">🔒 Lock Reservations</button>
+            <button class="btn btn-secondary host-icon-only" id="lockReservationsBtn" type="button" aria-label="Lock reservations" title="Lock reservations"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-lock"></use></svg></button>
             <button class="btn btn-danger" id="clearQueueBtn" type="button">Clear Waiting Queue</button>
           </div>
         </div>
@@ -375,7 +394,7 @@
             <p class="eyebrow">RECENT SONGS</p>
             <h2>History</h2>
           </div>
-          <button class="btn btn-ghost btn-small" id="clearHistoryBtn" type="button">Clear Finished</button>
+          <button class="btn btn-ghost btn-small host-icon-only" id="clearHistoryBtn" type="button" aria-label="Clear finished history" title="Clear finished history"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-trash"></use></svg></button>
         </div>
         <p class="mini-note no-top-margin">Previous uses the most recently completed or skipped song.</p>
         <div id="historyList" class="song-list empty-state">No finished songs yet.</div>
@@ -439,11 +458,11 @@
         <button type="button" data-tv-action="theme" class="tv-remote-tile"><span class="tv-remote-symbol">🎨</span><strong>Next Theme</strong><small id="tvRemoteThemeLabel">Classic</small></button>
         <button type="button" data-tv-action="queue" class="tv-remote-tile"><span class="tv-remote-symbol">☷</span><strong>Song Queue</strong><small>Open Host queue</small></button>
       </div>
-      <p class="tv-remote-footer">Shortcut: press <strong>OK</strong> when no button is selected, or the <strong>Menu</strong> key, to open these controls.</p>
+      <p class="tv-remote-footer">Press <strong>M / Menu</strong> to open these controls. On a TV remote, <strong>OK</strong> also works when no button is focused.</p>
     </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script type="module" src="./js/host.js?v=20261224-center-burst-v5"></script>
+  <script type="module" src="./js/host.js?v=20261224-clean-icons-v8"></script>
 </body>
 </html>

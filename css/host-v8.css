@@ -1,0 +1,289 @@
+/* Open Karaoke V8 - minimalist Host controls.
+   Keep this after style.css so the existing 29 TV themes and layouts survive.
+   Presentation only: no database changes or Guest UI changes. */
+
+.host-icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.host-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+body.host-page .host-svg-icon {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  flex: 0 0 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+/* Borders are removed from clickable Host controls, while forms and critical
+   text actions remain recognizable. The focus outline is intentionally retained. */
+body.host-page button.btn,
+body.host-page .tv-icon-btn,
+body.host-page .tv-remote-tile,
+body.host-page .tv-remote-close,
+body.host-page .tv-pin-keys button,
+body.host-page .tv-qr-close,
+body.host-page .queue-edit-actions button {
+  border: 0 !important;
+}
+
+body.host-page button.host-icon-only {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  position: relative;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 8px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  text-shadow: none !important;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body.host-page button.host-icon-only[hidden] { display: none !important; }
+body.host-page button.host-icon-only:hover:not(:disabled) {
+  background: rgba(159, 171, 232, .14) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.host-page button.host-icon-only:active:not(:disabled) {
+  background: rgba(159, 171, 232, .23) !important;
+}
+body.host-page button.host-icon-only:focus-visible,
+body.host-page .tv-remote-tile:focus-visible {
+  outline: 3px solid #facc15 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(250,204,21,.19) !important;
+}
+body.host-page button.host-icon-only:disabled { opacity: .36 !important; cursor: not-allowed; }
+
+/* Header tools and Host dashboard shortcuts are icon-only; session creation,
+   destructive actions and form submission keep their clarifying text labels. */
+body.host-page .topbar-actions { gap: 4px; }
+body.host-page .session-actions-final { gap: 4px; align-items: center; }
+body.host-page .host-queue-actions { align-items: center; }
+body.host-page .host-queue-actions button.host-icon-only,
+body.host-page .history-panel button.host-icon-only,
+body.host-page .copy-row button.host-icon-only { flex: 0 0 44px !important; }
+body.host-page .host-scoring-toggle[data-enabled="true"] { color: #f9d36c !important; }
+body.host-page .host-scoring-toggle[data-enabled="false"] { color: var(--muted) !important; }
+
+/* Five transport actions stay icon-only in Normal and TV mode. */
+body.host-page .host-player-controls-final button.host-icon-only {
+  width: 100% !important;
+  max-width: none;
+  min-width: 0 !important;
+  height: 48px !important;
+  min-height: 44px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.host-page .host-player-controls-final button.host-icon-only .host-svg-icon {
+  width: 26px !important;
+  height: 26px !important;
+  flex-basis: 26px;
+}
+body.host-page .host-player-controls-final #playBtn,
+body.host-page .host-player-controls-final #nextBtn { color: #cfb8ff !important; }
+body.host-page .host-player-controls-final button.host-icon-only:hover:not(:disabled) {
+  background: rgba(145, 116, 232, .16) !important;
+}
+
+/* TV header icon row: no visible Menu trigger in any mode, but the Menu/M/OK
+   remote shortcuts and the actual overlay are still available. */
+body.host-page #remoteMenuBtn,
+body.host-page #tvRemoteMenuBtn { display: none !important; }
+body.host-page.tv-mode .tv-header-actions { gap: clamp(2px, .5vw, 8px) !important; }
+body.host-page.tv-mode .tv-header-actions button.tv-icon-btn.host-icon-only,
+body.host-page.tv-mode.tv-full-mode .tv-header-actions button.tv-icon-btn.host-icon-only {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 40px !important;
+  width: 44px !important;
+  max-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 7px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--theme-picker-text, var(--tv-text, #ffffff)) !important;
+  opacity: 1 !important;
+}
+body.host-page.tv-mode.tv-full-mode .tv-header-actions .tv-icon-btn.host-icon-only .host-svg-icon {
+  width: 23px !important;
+  height: 23px !important;
+}
+body.host-page.tv-mode .tv-header-actions button.host-icon-only:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--theme-picker-text, #ffffff) 14%, transparent) !important;
+}
+body.host-page.tv-mode .tv-header-actions button.host-icon-only[aria-pressed="true"] {
+  color: var(--tv-accent-safe, var(--theme-picker-text, #ffffff)) !important;
+}
+
+/* Neutral, borderless transport controls; retain theme text contrast and
+   hover/focus affordance rather than previous heavy filled/outlined keys. */
+body.host-page.tv-mode .tv-retro-controls button.btn.host-icon-only,
+body.host-page.tv-mode .host-player-controls-final button.btn.host-icon-only {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  height: 48px !important;
+  padding: 5px !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  color: var(--tv-text, #ffffff) !important;
+  opacity: 1 !important;
+}
+body.host-page.tv-mode .tv-retro-controls button.btn.host-icon-only .host-svg-icon {
+  display: block !important;
+  width: clamp(20px, 2.2vw, 29px) !important;
+  height: clamp(20px, 2.2vw, 29px) !important;
+  flex: 0 0 auto !important;
+  font-size: initial !important;
+}
+body.host-page.tv-mode .tv-retro-controls #playBtn.host-icon-only,
+body.host-page.tv-mode .tv-retro-controls #nextBtn.host-icon-only {
+  color: var(--tv-accent-safe, var(--tv-text, #ffffff)) !important;
+}
+body.host-page.tv-mode .tv-retro-controls button.btn.host-icon-only:hover:not(:disabled),
+body.host-page.tv-mode .tv-retro-controls button.btn.host-icon-only:active:not(:disabled) {
+  background: color-mix(in srgb, var(--tv-text, #ffffff) 13%, transparent) !important;
+  box-shadow: none !important;
+}
+
+/* Remove old heavy borders from the remote dialog buttons without sacrificing
+   focus highlighting for Smart TV D-pad navigation. */
+body.host-page .tv-remote-tile { border: 0 !important; }
+body.host-page .tv-remote-tile[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px rgba(130,188,255,.35) !important;
+}
+body.host-page .tv-pin-keys button { border: 0 !important; }
+body.host-page .tv-pin-keys button:hover { background: #31466d; }
+
+@media (max-width: 680px) {
+  body.host-page .topbar-actions { gap: 2px; }
+  body.host-page button.host-icon-only { width: 42px !important; min-width: 42px !important; max-width: 42px; }
+  body.host-page.tv-mode .tv-header-actions button.tv-icon-btn.host-icon-only,
+  body.host-page.tv-mode.tv-full-mode .tv-header-actions button.tv-icon-btn.host-icon-only {
+    width: 38px !important; min-width: 38px !important; max-width: 38px !important;
+    height: 40px !important; min-height: 40px !important;
+  }
+}
+
+/* Landing page: simple borderless entry actions stay labeled so first-time
+   users can distinguish 'Open Host' from 'Join as Guest'. */
+body.landing-page .landing-actions .btn { border: 0 !important; }
+
+/* Avoid large empty transport cells; five clean icons stay in one row in
+   the Host dashboard, including narrow phones. */
+body.host-page:not(.tv-mode) .host-player-controls-final {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: clamp(4px, 1.5vw, 17px) !important;
+}
+body.host-page:not(.tv-mode) .host-player-controls-final button.host-icon-only {
+  flex: 0 0 clamp(40px, 9vw, 50px) !important;
+  width: clamp(40px, 9vw, 50px) !important;
+  max-width: 50px !important;
+  grid-column: auto !important;
+}
+
+@media (max-width: 640px) {
+  body.host-page .session-heading-final {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  body.host-page .session-actions-final {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+  }
+  body.host-page .session-actions-final .tv-theme-picker {
+    min-width: 0 !important;
+    max-width: min(100%, 240px) !important;
+    width: auto !important;
+  }
+  body.host-page .session-actions-final .tv-theme-picker select {
+    max-width: min(100%, 195px) !important;
+  }
+}
+
+/* High-specificity override: legacy TV themes explicitly assign a gradient to
+   #playBtn/#nextBtn. Clear that gradient so these are truly icon-only. */
+body.host-page.tv-mode .tv-retro-controls #playBtn.host-icon-only,
+body.host-page.tv-mode .tv-retro-controls #nextBtn.host-icon-only {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body.host-page.tv-mode .tv-retro-controls #playBtn.host-icon-only:hover:not(:disabled),
+body.host-page.tv-mode .tv-retro-controls #nextBtn.host-icon-only:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--tv-text, #ffffff) 13%, transparent) !important;
+  background-image: none !important;
+}
+
+/* Narrow Host dashboards: prevent the old retro panels' intrinsic widths from
+   pushing the entire page sideways on 320px phones. */
+body.host-page:not(.tv-mode) .tv-retro-bar,
+body.host-page:not(.tv-mode) .tv-retro-controls,
+body.host-page:not(.tv-mode) .tv-retro-info,
+body.host-page:not(.tv-mode) .tv-retro-status {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+body.host-page:not(.tv-mode) .tv-retro-bar {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body.host-page:not(.tv-mode) .tv-retro-info {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
