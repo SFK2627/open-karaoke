@@ -1,3 +1,4 @@
+import { makeReactionGlyph, reactionKind } from "./reaction-art-v12.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
   initFirebase,
@@ -757,16 +758,15 @@ function showTvReaction(reaction) {
   const burst = [];
   for (let index = 0; index < count; index += 1) {
     const item = document.createElement("span");
-    item.className = "tv-floating-reaction";
+    item.className = `tv-floating-reaction ok-reaction--${reactionKind(emoji)}`;
     item.style.setProperty("--reaction-x", `${Math.max(5, Math.min(95, clusterX + (Math.random() - .5) * 34))}%`);
     item.style.setProperty("--reaction-size", (0.78 + Math.random() * 0.55).toFixed(2));
     item.style.setProperty("--reaction-shift", `${Math.round((Math.random() - .5) * 180)}px`);
     item.style.setProperty("--reaction-tilt", `${Math.round((Math.random() - .5) * 34)}deg`);
     item.style.setProperty("--reaction-duration", `${reducedMotion ? 0.9 : (2.3 + Math.random() * .85).toFixed(2)}s`);
     item.style.setProperty("--reaction-delay", reducedMotion ? "0s" : `-${(Math.random() * .85).toFixed(2)}s`);
-    const glyph = document.createElement("b");
-    glyph.textContent = emoji;
-    item.appendChild(glyph);
+    const glyph = makeReactionGlyph(emoji);
+    if (glyph) item.appendChild(glyph);
     fragment.appendChild(item);
     burst.push(item);
   }

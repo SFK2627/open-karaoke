@@ -1,0 +1,73 @@
+/* Open Karaoke V12 — Theme-adaptive reactions, no image assets or heavy dependencies.
+   The Firebase payload remains the five original emoji strings. */
+.ok-reaction-sprite { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden; pointer-events: none; }
+.ok-reaction-glyph { display: block; width: 100%; height: 100%; flex: none; overflow: visible; }
+
+/* Five tactile, beautifully restrained Guest reaction buttons. */
+body.guest-page #guestReactionDock { gap: 8px; align-items: center; }
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  --reaction-theme: var(--guest-accent, #d3ab72);
+  position: relative;
+  width: auto; min-width: 0; height: 47px; flex: 1 1 0;
+  padding: 10px; border: 0; border-radius: 15px;
+  display: grid; place-items: center;
+  color: var(--reaction-ink);
+  background: var(--guest-panel-soft, #202942);
+  background: color-mix(in srgb, var(--guest-panel-soft, #202942) 86%, var(--reaction-theme) 14%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--reaction-theme) 22%, transparent), 0 3px 8px rgba(0,0,0,.10);
+  transition: background .16s ease, transform .16s ease, box-shadow .16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn .ok-reaction-glyph { width: 27px; height: 27px; }
+body.guest-page #guestReactionDock .guest-reaction-btn:hover,
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  background: color-mix(in srgb, var(--guest-panel-soft, #202942) 73%, var(--reaction-theme) 27%);
+  box-shadow: inset 0 0 0 1.5px var(--reaction-ink), 0 5px 14px rgba(0,0,0,.13);
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible { outline: 2px solid var(--guest-text, white); outline-offset: 2px; }
+body.guest-page #guestReactionDock .guest-reaction-btn:active,
+body.guest-page #guestReactionDock .guest-reaction-btn.is-popped { transform: scale(.92); }
+
+/* Color signatures mix with the host-selected theme: familiar but not cartoon-sticker bright. */
+body.guest-page .guest-reaction-btn[data-reaction="👏"] { --reaction-ink: #ffcd78; --reaction-ink: color-mix(in srgb, var(--guest-accent2-safe, #ffd88a) 68%, #ffd177); }
+body.guest-page .guest-reaction-btn[data-reaction="❤️"] { --reaction-ink: #f47c9b; --reaction-ink: color-mix(in srgb, var(--guest-accent2-safe, #ff93ad) 48%, #ff648e); }
+body.guest-page .guest-reaction-btn[data-reaction="🔥"] { --reaction-ink: #ff9f5c; --reaction-ink: color-mix(in srgb, var(--guest-accent2-safe, #ffc17a) 48%, #ff9853); }
+body.guest-page .guest-reaction-btn[data-reaction="🎤"] { --reaction-ink: var(--guest-accent2-safe, #8bd8ff); }
+body.guest-page .guest-reaction-btn[data-reaction="😂"] { --reaction-ink: #f6cf64; --reaction-ink: color-mix(in srgb, var(--guest-accent2-safe, #ffe08e) 66%, #f9cc58); }
+
+/* Guest tap feedback is a single SVG, with exactly the existing small, short motion. */
+body.guest-page .guest-reaction-tap-bubble { width: 29px; height: 29px; color: var(--reaction-ink, var(--guest-accent2-safe, white)); }
+body.guest-page .guest-reaction-tap-bubble .ok-reaction-glyph { width: 100%; height: 100%; }
+
+/* TV: lightweight accent halos; position, lifetime and 5-7 event fanout remain in V11 JS. */
+body.tv-mode .tv-floating-reaction {
+  --reaction-theme: var(--tv-accent, #e4bd7a);
+  --reaction-ink: var(--tv-accent2-safe, #fff1ce);
+  width: clamp(42px, calc(4.8vw * var(--reaction-size, 1)), 90px);
+  height: clamp(42px, calc(4.8vw * var(--reaction-size, 1)), 90px);
+  display: grid; place-items: center; gap: 0;
+  border-radius: 50%;
+  color: var(--reaction-ink);
+  background: transparent;
+  background: radial-gradient(circle, color-mix(in srgb, var(--reaction-theme) 26%, transparent) 0%, color-mix(in srgb, var(--reaction-theme) 12%, transparent) 52%, transparent 78%);
+  filter: none;
+}
+body.tv-mode .tv-floating-reaction .ok-reaction-glyph { width: 82%; height: 82%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+body.tv-mode .tv-floating-reaction.ok-reaction--clap { --reaction-ink: #ffdb91; --reaction-ink: color-mix(in srgb, var(--tv-accent2-safe, #ffd177) 55%, #ffda86); }
+body.tv-mode .tv-floating-reaction.ok-reaction--heart { --reaction-ink: #ff89ab; --reaction-ink: color-mix(in srgb, var(--tv-accent2-safe, #f785ac) 40%, #ff689a); }
+body.tv-mode .tv-floating-reaction.ok-reaction--fire { --reaction-ink: #ffac65; --reaction-ink: color-mix(in srgb, var(--tv-accent2-safe, #ffb56d) 42%, #ff9a59); }
+body.tv-mode .tv-floating-reaction.ok-reaction--mic { --reaction-ink: var(--tv-accent2-safe, #b1d9ff); }
+body.tv-mode .tv-floating-reaction.ok-reaction--laugh { --reaction-ink: #ffe28a; --reaction-ink: color-mix(in srgb, var(--tv-accent2-safe, #ffdc82) 62%, #ffd26f); }
+
+/* Save compositing/filter work on old TVs, preserve full 5–7 reactions per tap. */
+html.ok-low-memory body.tv-mode .tv-floating-reaction { background: none; }
+html.ok-low-memory body.tv-mode .tv-floating-reaction .ok-reaction-glyph { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.guest-page #guestReactionDock .guest-reaction-btn { transition: none; }
+  body.tv-mode .tv-floating-reaction .ok-reaction-glyph { filter: none; }
+}
+@media (max-width: 360px) {
+  body.guest-page #guestReactionDock { gap: 5px; }
+  body.guest-page #guestReactionDock .guest-reaction-btn { height: 45px; padding: 8px; border-radius: 12px; }
+  body.guest-page #guestReactionDock .guest-reaction-btn .ok-reaction-glyph { width: 25px; height: 25px; }
+}

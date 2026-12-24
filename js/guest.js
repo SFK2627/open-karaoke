@@ -1,3 +1,4 @@
+import { makeReactionGlyph } from "./reaction-art-v12.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
@@ -752,7 +753,8 @@ function animateGuestReactionTap(button, emoji) {
   // Optimistic, local visual feedback: never wait for the network round trip.
   const bubble = document.createElement("span");
   bubble.className = "guest-reaction-tap-bubble";
-  bubble.textContent = emoji;
+  const glyph = makeReactionGlyph(emoji);
+  if (glyph) bubble.appendChild(glyph);
   bubble.setAttribute("aria-hidden", "true");
   bubble.style.setProperty("--tap-drift", `${Math.round((Math.random() - .5) * 48)}px`);
   button.appendChild(bubble);
