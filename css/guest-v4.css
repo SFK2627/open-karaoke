@@ -1,4 +1,4 @@
-/* Open Karaoke V6: borderless karaoke icon launcher + V5 centered focus modal. */
+/* Open Karaoke V7: borderless vector launcher; 29 Host-synced theme palettes; V5 centered modal. */
 body.guest-page .guest-float-shell[hidden],
 body.guest-page .guest-float-panel[hidden] { display: none !important; }
 body.guest-page .guest-float-shell {
@@ -8,7 +8,7 @@ body.guest-page .guest-float-shell {
 }
 body.guest-page .guest-float-button {
   position: relative; display: grid; place-items: center;
-  box-sizing: border-box; width: 50px; height: 50px; min-width: 50px; max-width: 50px;
+  box-sizing: border-box; width: 60px; height: 60px; min-width: 60px; max-width: 60px;
   padding: 0; margin: 0; border: 0; border-radius: 0;
   background: transparent; box-shadow: none; color: inherit;
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -21,15 +21,61 @@ body.guest-page .guest-float-close:focus-visible,
 body.guest-page .guest-float-panel button:focus-visible {
   outline: 3px solid var(--guest-accent2-safe); outline-offset: 2px;
 }
-body.guest-page .guest-float-icon {
-  display: block; width: 48px; height: 48px; object-fit: contain;
-  pointer-events: none; -webkit-user-drag: none;
-  filter: drop-shadow(0 4px 5px rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(186,83,255,.28));
-  transition: transform .16s ease, filter .18s ease;
+/* One vector design, 29 live palettes. These tokens are already assigned by
+   css/style.css from the Host's settings.tvTheme, no additional RTDB writes. */
+body.guest-page .guest-float-button {
+  --float-primary: var(--guest-accent, #ff8a12);
+  --float-secondary: var(--guest-accent-2, #ffc06a);
+  --float-outline: var(--guest-text, #fff5e8);
+  --float-surface: var(--guest-bg-b, #101013);
 }
+body.guest-page .guest-float-icon {
+  display: block; width: 56px; height: 56px; flex: 0 0 56px;
+  overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.68))
+          drop-shadow(0 0 4px color-mix(in srgb, var(--float-primary) 37%, transparent));
+  transition: transform .2s ease, filter .2s ease;
+}
+body.guest-page .guest-float-mic-halo {
+  fill: var(--float-surface); opacity: .9;
+}
+body.guest-page .guest-float-mic-head {
+  fill: var(--float-primary); stroke: var(--float-outline);
+  stroke-width: 2; stroke-linejoin: round;
+  transition: fill .28s ease, stroke .28s ease;
+}
+body.guest-page .guest-float-mic-detail {
+  fill: none; stroke: var(--float-surface); stroke-linecap: round;
+  stroke-width: 1.9; opacity: .82;
+  transition: stroke .28s ease;
+}
+body.guest-page .guest-float-mic-frame {
+  fill: none; stroke: var(--float-outline); stroke-width: 4.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke .28s ease;
+}
+body.guest-page .guest-float-mic-stem-light {
+  fill: none; stroke: var(--float-secondary); stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke .28s ease;
+}
+body.guest-page .guest-float-heart {
+  fill: var(--float-secondary); stroke: var(--float-surface);
+  stroke-width: 2.6; stroke-linejoin: round;
+  transition: fill .28s ease, stroke .28s ease;
+}
+body.guest-page .guest-float-heart-detail,
+body.guest-page .guest-float-live-rays {
+  fill: none; stroke: var(--float-outline);
+  stroke-width: 2.7; stroke-linecap: round;
+  transition: stroke .28s ease;
+}
+body.guest-page .guest-float-heart-detail { stroke: var(--float-surface); stroke-width: 1.5; }
 body.guest-page .guest-float-button:active .guest-float-icon { transform: scale(.94); }
-body.guest-page .guest-float-button:hover .guest-float-icon {
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,.48)) drop-shadow(0 0 8px rgba(224,103,255,.54));
+body.guest-page .guest-float-button:hover .guest-float-icon,
+body.guest-page .guest-float-button:focus-visible .guest-float-icon {
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.64))
+          drop-shadow(0 0 7px color-mix(in srgb, var(--float-primary) 72%, transparent));
 }
 body.guest-page .guest-float-label {
   position: absolute !important; width: 1px !important; height: 1px !important;
@@ -37,14 +83,16 @@ body.guest-page .guest-float-label {
   clip: rect(0,0,0,0) !important; clip-path: inset(50%) !important;
   white-space: nowrap !important;
 }
-/* Your-turn awareness stays subtle without putting a ring or border around the icon. */
-body.guest-page .guest-float-shell[data-turn="next"] .guest-float-icon,
-body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-icon {
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)) drop-shadow(0 0 9px rgba(255,195,65,.76));
+/* Turn states are a small accent glow, not a large badge or solid button. */
+body.guest-page .guest-float-shell[data-turn="next"] .guest-float-icon {
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.66))
+          drop-shadow(0 0 8px color-mix(in srgb, var(--float-secondary) 75%, transparent));
   animation: karaokeFloatAttention 2.4s ease-in-out infinite;
 }
 body.guest-page .guest-float-shell[data-turn="turn"] .guest-float-icon {
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)) drop-shadow(0 0 11px rgba(255,108,143,.8));
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.66))
+          drop-shadow(0 0 10px color-mix(in srgb, var(--float-primary) 88%, transparent));
+  animation: karaokeFloatAttention 2s ease-in-out infinite;
 }
 @keyframes karaokeFloatAttention {
   0%,100% { transform: scale(1); }

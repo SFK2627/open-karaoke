@@ -532,8 +532,8 @@ function floatViewport() {
 
 function floatLimits() {
   const v = floatViewport();
-  const width = guestFloatButton?.offsetWidth || 50;
-  const height = guestFloatButton?.offsetHeight || 50;
+  const width = guestFloatButton?.offsetWidth || 60;
+  const height = guestFloatButton?.offsetHeight || 60;
   const margin = 10;
   const tabSpace = window.innerWidth <= 620 && document.body.dataset.guestJoined === "true" ? 78 : 12;
   const x0 = v.x + margin;

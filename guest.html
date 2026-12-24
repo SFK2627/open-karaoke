@@ -8,7 +8,7 @@
   <title>Open Karaoke - Guest</title>
   <link rel="stylesheet" href="./css/style.css?v=20261224-center-burst-v5">
   <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
-  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-icon-launcher-v6">
+  <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-theme-vector-v7">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -211,7 +211,17 @@
   <!-- V4: persistent, movable controls shared by Watch, Search, Queue and My Songs. -->
   <div class="guest-float-shell" id="guestFloatShell" hidden>
     <button id="guestFloatButton" class="guest-float-button" type="button" aria-label="Open reactions and your turn controls. Drag to move." aria-expanded="false" aria-controls="guestFloatPanel" title="Tap to open; drag to move">
-      <img class="guest-float-icon" src="./assets/icons/karaoke-float-v6.png" width="48" height="48" alt="" aria-hidden="true" draggable="false" decoding="async">
+      <!-- V7: theme-aware vector artwork; uses the same Guest palette as the Host's chosen theme. -->
+      <svg class="guest-float-icon" xmlns="http://www.w3.org/2000/svg" viewBox="7 4 53 55" width="56" height="56" aria-hidden="true" focusable="false">
+        <path class="guest-float-mic-halo" d="M28 7c-6.8 0-12 5.2-12 12v10c0 6.8 5.2 12 12 12s12-5.2 12-12V19c0-6.8-5.2-12-12-12Z"/>
+        <rect class="guest-float-mic-head" x="18.4" y="9.5" width="19.2" height="29" rx="9.6"/>
+        <path class="guest-float-mic-detail" d="M23.5 19h9M23.5 24h9"/>
+        <path class="guest-float-mic-frame" d="M12.2 29.5v1.8c0 8.9 7.1 16 15.9 16s15.9-7.1 15.9-16v-1.8M28.1 47.4v8.1M20.6 55.5h15"/>
+        <path class="guest-float-mic-stem-light" d="M28.1 47.4v8.1"/>
+        <path class="guest-float-heart" d="M48.2 36.7c-1.8-3.2-5.9-4-8.2-1.6-3.3 3.3-1.1 7.8 8.2 13.3 9.3-5.5 11.5-10 8.2-13.3-2.3-2.4-6.4-1.6-8.2 1.6Z"/>
+        <path class="guest-float-heart-detail" d="M43 38.5c.5-1.1 1.6-1.6 2.7-1.3"/>
+        <path class="guest-float-live-rays" d="M45.6 15.7l2.9-3M49.6 21.2h4.1"/>
+      </svg>
       <span class="guest-visually-hidden guest-float-label" id="guestFloatLabel">React &amp; Turn</span>
     </button>
   </div>
@@ -277,6 +287,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261224-icon-launcher-v6"></script>
+  <script type="module" src="./js/guest.js?v=20261224-theme-vector-v7"></script>
 </body>
 </html>
