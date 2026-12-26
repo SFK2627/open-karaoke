@@ -1,0 +1,95 @@
+/* Open Karaoke V13 — Solid, always readable, individually animated reactions.
+ * Natural full-color artwork is independent of the 29 TV palettes.
+ * Host palette only controls surrounding UI chrome, not the reaction fill.
+ */
+.ok-r13-glyph { display:block; flex:none; overflow:visible; width:100%; height:100%; color:initial; }
+.ok-r13-glyph * { vector-effect:non-scaling-stroke; }
+
+/* Minimal, tactile Guest reaction controls; no transparent glyph colors. */
+body.guest-page #guestReactionDock { gap:7px; align-items:center; }
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  position:relative; flex:1 1 0; min-width:0; width:auto; height:50px;
+  padding:7px; border:0; border-radius:13px;
+  display:grid; place-items:center;
+  background:var(--guest-panel-soft,#202942);
+  box-shadow:inset 0 0 0 1px rgba(129,151,181,.25), 0 2px 7px rgba(0,0,0,.17);
+  transition:transform .13s ease, background .13s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn .ok-r13-glyph { width:34px; height:34px; }
+body.guest-page #guestReactionDock .guest-reaction-btn:hover,
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  background:var(--guest-panel-soft,#202942);
+  box-shadow:inset 0 0 0 1.5px var(--guest-accent2-safe,#e5c58c), 0 3px 10px rgba(0,0,0,.24);
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  outline:2px solid var(--guest-accent2-safe,#ffe49a); outline-offset:2px;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:active,
+body.guest-page #guestReactionDock .guest-reaction-btn.is-popped { transform:scale(.94); }
+body.guest-page .guest-reaction-tap-bubble {
+  width:36px; height:36px; color:inherit; filter:none;
+}
+body.guest-page .guest-reaction-tap-bubble .ok-r13-glyph { width:100%; height:100%; }
+
+/* High-contrast TV artwork, no pale theme-driven glyph fills or haze overlays. */
+body.tv-mode .tv-floating-reaction {
+  width:clamp(46px,calc(5.8vw * var(--reaction-size,1)),100px);
+  height:clamp(46px,calc(5.8vw * var(--reaction-size,1)),100px);
+  display:grid; place-items:center; gap:0;
+  border:0; background:none; color:initial; filter:none;
+}
+body.tv-mode .tv-floating-reaction .ok-r13-glyph {
+  width:100%; height:100%; filter:drop-shadow(0 2px 2px rgba(0,0,0,.38));
+}
+
+/* One composed outer upward movement is still supplied by V11 (5–7/event).
+ * These inexpensive transform-only animations add personality INSIDE glyphs.
+ * No filters, GIFs, videos, animation timers or JavaScript animation loops.
+ */
+.ok-r13-clap-hand, .ok-r13-heart-body, .ok-r13-flame, .ok-r13-mic-body,
+.ok-r13-mic-waves, .ok-r13-laugh-face, .ok-r13-laugh-tears, .ok-r13-clap-rays {
+  transform-box:fill-box; transform-origin:center; backface-visibility:hidden;
+}
+.ok-r13-animated .ok-r13-clap-left { animation:okR13ClapLeft .74s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-clap-right { animation:okR13ClapRight .74s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-clap-rays { animation:okR13Rays .74s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-heart-body { animation:okR13HeartBeat .82s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-flame { animation:okR13Fire .82s ease-in-out infinite alternate; }
+.ok-r13-animated .ok-r13-mic-body { animation:okR13Mic 1s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-mic-waves { animation:okR13Wave 1s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-laugh-face { animation:okR13Laugh .65s ease-in-out infinite; }
+.ok-r13-animated .ok-r13-laugh-tears { animation:okR13Tears .65s ease-in-out infinite; }
+
+@keyframes okR13ClapLeft { 0%,100% {transform:translateX(-2px) rotate(-9deg)} 40%,60% {transform:translateX(2px) rotate(7deg)} }
+@keyframes okR13ClapRight { 0%,100% {transform:translateX(2px) rotate(9deg)} 40%,60% {transform:translateX(-2px) rotate(-7deg)} }
+@keyframes okR13Rays { 0%,25%,70%,100% {opacity:0;transform:scale(.5)} 40%,55% {opacity:1;transform:scale(1.05)} }
+@keyframes okR13HeartBeat { 0%,100% {transform:scale(1)} 20% {transform:scale(1.14)} 35% {transform:scale(1.02)} 52% {transform:scale(1.09)} 72% {transform:scale(1)} }
+@keyframes okR13Fire { 0% {transform:scale(.96,1.02) rotate(-5deg)} 50% {transform:scale(1.05,.94) rotate(3deg)} 100% {transform:scale(.98,1.07) rotate(-3deg)} }
+@keyframes okR13Mic { 0%,100% {transform:rotate(-7deg)} 50% {transform:rotate(8deg)} }
+@keyframes okR13Wave { 0%,100% {transform:scaleX(.84);opacity:.76} 50% {transform:scaleX(1.12);opacity:1} }
+@keyframes okR13Laugh { 0%,100% {transform:translateY(1px) rotate(-5deg)} 50% {transform:translateY(-3px) rotate(5deg)} }
+@keyframes okR13Tears { 0%,100% {transform:translateY(-1px)} 50% {transform:translateY(3px)} }
+
+/* On old TVs, keep one characteristic motion per reaction instead of forcing
+ * dozens of independently animated subparts. Icon fills NEVER fade. */
+html.ok-low-memory .ok-r13-animated .ok-r13-clap-rays,
+html.ok-low-memory .ok-r13-animated .ok-r13-mic-waves,
+html.ok-low-memory .ok-r13-animated .ok-r13-laugh-tears { animation:none; }
+html.ok-low-memory body.tv-mode .tv-floating-reaction .ok-r13-glyph { filter:none; }
+@media (prefers-reduced-motion:reduce) {
+  .ok-r13-animated .ok-r13-clap-hand,
+  .ok-r13-animated .ok-r13-clap-rays,
+  .ok-r13-animated .ok-r13-heart-body,
+  .ok-r13-animated .ok-r13-flame,
+  .ok-r13-animated .ok-r13-mic-body,
+  .ok-r13-animated .ok-r13-mic-waves,
+  .ok-r13-animated .ok-r13-laugh-face,
+  .ok-r13-animated .ok-r13-laugh-tears { animation:none !important; }
+  body.guest-page #guestReactionDock .guest-reaction-btn { transition:none; }
+}
+@media (max-width:360px) {
+  body.guest-page #guestReactionDock { gap:4px; }
+  body.guest-page #guestReactionDock .guest-reaction-btn { height:45px; padding:5px; }
+  body.guest-page #guestReactionDock .guest-reaction-btn .ok-r13-glyph { width:30px; height:30px; }
+}

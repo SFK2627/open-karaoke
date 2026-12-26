@@ -1,4 +1,4 @@
-import { makeReactionGlyph } from "./reaction-art-v12.js";
+import { makeReactionGlyph, hydrateReactionButtons } from "./reaction-art-v13.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
@@ -104,6 +104,8 @@ const watchNowSingerPreview = document.querySelector("#watchNowSingerPreview");
 const watchNextSingerPreview = document.querySelector("#watchNextSingerPreview");
 const dedicationInput = document.querySelector("#dedicationInput");
 const guestReactionDock = document.querySelector("#guestReactionDock");
+// Solid, always-visible SVG artwork; data-reaction values remain unchanged.
+hydrateReactionButtons(guestReactionDock || document);
 const guestFloatShell = document.querySelector("#guestFloatShell");
 const guestFloatButton = document.querySelector("#guestFloatButton");
 const guestFloatPanel = document.querySelector("#guestFloatPanel");

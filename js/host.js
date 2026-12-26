@@ -1,4 +1,4 @@
-import { makeReactionGlyph, reactionKind } from "./reaction-art-v12.js";
+import { makeReactionGlyph, reactionKind } from "./reaction-art-v13.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
   initFirebase,
