@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./css/host-v10.css?v=20261224-qr-theme-v10">
   <link rel="stylesheet" href="./css/performance-v11.css?v=20261224-perf-v11">
   <link rel="stylesheet" href="./css/reactions-v16.css?v=20261226-r16-final">
+  <link rel="stylesheet" href="./css/host-v17.css?v=20261226-horizontal-host-v17">
 </head>
 <body class="host-page">
   <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
@@ -403,7 +404,7 @@
           </div>
         </div>
         <div class="notice warning" id="hostQueueNotice" hidden></div>
-        <div id="hostQueue" class="song-list empty-state">No songs reserved yet.</div>
+        <div id="hostQueue" tabindex="0" aria-label="Queue, scroll horizontally to browse songs" class="song-list empty-state">No songs reserved yet.</div>
       </article>
 
       <article class="panel history-panel" id="hostPanelHistory" role="tabpanel" aria-labelledby="hostTabHistory" hidden>
@@ -415,7 +416,7 @@
           <button class="btn btn-ghost btn-small host-icon-only" id="clearHistoryBtn" type="button" aria-label="Clear finished history" title="Clear finished history"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-trash"></use></svg></button>
         </div>
         <p class="mini-note no-top-margin">Previous uses the most recently completed or skipped song.</p>
-        <div id="historyList" class="song-list empty-state">No finished songs yet.</div>
+        <div id="historyList" tabindex="0" aria-label="History, scroll horizontally to browse previous songs" class="song-list empty-state">No finished songs yet.</div>
       </article>
 
       <article class="panel guest-list-panel" id="hostPanelGuests" role="tabpanel" aria-labelledby="hostTabGuests" hidden>
@@ -425,13 +426,13 @@
             <h2>Guests</h2>
           </div>
         </div>
-        <div id="guestList" class="guest-list empty-state">No guests connected yet.</div>
+        <div id="guestList" tabindex="0" aria-label="Guests, scroll horizontally to browse connected guests" class="guest-list empty-state">No guests connected yet.</div>
       </article>
 
       <article class="panel danger-zone-panel" id="hostPanelSession" role="tabpanel" aria-labelledby="hostTabSession" hidden>
         <p class="eyebrow">SESSION MANAGEMENT</p>
         <h2>End this karaoke room</h2>
-        <p class="muted">Deletes this session's queue, history, guests, settings, and current-song data from Firebase. Use this when the event is finished.</p>
+        <p class="muted">Permanently deletes this karaoke room.</p>
         <button class="btn btn-danger" id="endSessionBtn" type="button">End & Delete Session</button>
       </article>
         </div>
@@ -489,6 +490,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="./js/host.js?v=20261226-v16-final"></script>
   <script defer src="./js/host-v9.js?v=20261224-qr-dashboard-v9"></script>
+  <script defer src="./js/host-v17.js?v=20261226-horizontal-host-v17"></script>
   <script defer src="./js/host-v10.js?v=20261224-qr-theme-v10"></script>
 </body>
 </html>
