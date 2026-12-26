@@ -1,4 +1,4 @@
-import { makeReactionGlyph, hydrateReactionButtons } from "./reaction-art-v13.js";
+import { makeReactionGlyph, hydrateReactionButtons } from "./reaction-art-v13.js?v=20261226-v13-1-reactions";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
