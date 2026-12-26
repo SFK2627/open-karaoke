@@ -1,4 +1,4 @@
-import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v19-ten-reactions";
+import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v21-new-five-only";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
