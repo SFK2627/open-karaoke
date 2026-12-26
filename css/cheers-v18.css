@@ -1,0 +1,388 @@
+/* Open Karaoke V18 | Shoutouts + video protection + reaction performance.
+ * Existing queue/player/TV remote and theme definitions remain untouched.
+ * A shoutout is typography + decorative glyphs only; never a translucent
+ * full-screen overlay or color filter over the YouTube iframe.
+ */
+
+/* Actual YouTube imagery is neutral, regardless of the Host theme.
+ * Disable the costly, animated border/ambilight that also looked like a tint.
+ * Theme colors remain on surrounding karaoke controls and content.
+ */
+body.tv-mode .player-ambilight { display:none!important; }
+body.tv-mode .player-stage::before,
+body.tv-mode .player-stage::after { display:none!important; }
+body.tv-mode #youtubePlayer,
+body.tv-mode #youtubePlayer iframe {
+  filter:none!important; -webkit-filter:none!important;
+  opacity:1!important; mix-blend-mode:normal!important;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+/* Do not add a color plate behind each reaction. */
+body.tv-mode .tv-floating-reaction,
+body.tv-mode .tv-floating-reaction .ok-r16-glyph,
+body.tv-mode .tv-floating-reaction .ok-r16-artwork {
+  background:transparent!important;
+  mix-blend-mode:normal!important;
+}
+body.tv-mode .tv-floating-reaction .ok-r16-artwork {
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));
+}
+body.tv-mode .tv-floating-reaction .tv-reaction-sender {
+  position:absolute; z-index:4; top:90%; left:50%; transform:translateX(-50%);
+  display:block; max-width:145px; width:max-content; min-width:0;
+  padding:5px 9px; box-sizing:border-box; margin:0;
+  background:rgba(0,0,0,.88)!important; color:#fff!important;
+  border:0!important; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,.25);
+  font:800 clamp(10px,1.2vw,14px)/1.1 system-ui,Arial,sans-serif;
+  white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+html.ok-low-memory body.tv-mode .tv-floating-reaction .ok-r16-artwork {filter:none!important;}
+
+/* Guest modal: two native, focusable options; don't resize the draggable mic. */
+body.guest-page .guest-cheer-nav {
+  display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0;
+  margin:8px 0 9px; width:100%;
+}
+body.guest-page .guest-cheer-nav button {
+  appearance:none; min-height:38px; border:0; border-radius:9px;
+  padding:7px 9px; font:800 .77rem/1.1 system-ui,Arial,sans-serif;
+  cursor:pointer; color:var(--guest-text,#fff);
+  background:color-mix(in srgb,var(--guest-panel-soft,#222943) 88%,var(--guest-accent,#a78bfa) 12%);
+  -webkit-tap-highlight-color:transparent;
+}
+body.guest-page .guest-cheer-nav button[aria-selected="true"] {
+  color:var(--guest-text,#fff);
+  background:color-mix(in srgb,var(--guest-panel-soft,#222943) 69%,var(--guest-accent,#a78bfa) 31%);
+  box-shadow:inset 0 -3px var(--guest-accent-2,#ffe4a5);
+}
+body.guest-page .guest-cheer-nav button:focus-visible,
+body.guest-page .guest-shoutout-choice:focus-visible {
+  outline:2px solid var(--guest-accent2-safe,#fff);outline-offset:2px;
+}
+body.guest-page #guestReactionDock[hidden],
+body.guest-page #guestShoutoutDock[hidden] { display:none!important; }
+body.guest-page #guestShoutoutDock {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px; width:100%; overflow:visible; padding:0 1px 2px;
+}
+body.guest-page .guest-shoutout-choice {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  min-width:0; min-height:39px; padding:6px 7px;
+  border:0; border-radius:9px; cursor:pointer;
+  color:var(--guest-text,#fff); background:color-mix(in srgb,var(--guest-panel-soft,#222943) 82%,var(--guest-accent,#a78bfa) 18%);
+  -webkit-tap-highlight-color:transparent; transition:transform .15s ease;
+}
+body.guest-page .guest-shoutout-choice strong {
+  font:900 clamp(.69rem,2.7vw,.87rem)/1.05 var(--cheer-font,system-ui,Arial,sans-serif);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em;
+}
+body.guest-page .guest-shoutout-deco {color:var(--cheer-a,#ffdb78); font:bold 1rem/1 sans-serif; flex:none;}
+body.guest-page .guest-shoutout-choice:active,
+body.guest-page .guest-shoutout-choice.is-sent {transform:scale(.94);}
+
+/* Word overlays: only in TV modes, short-lived, don't block lyric/control taps. */
+.tv-shoutout-layer {display:none;}
+body.tv-mode .tv-shoutout-layer {
+  position:absolute; inset:0; display:block; z-index:10;
+  pointer-events:none!important; overflow:hidden;
+  contain:layout paint;
+}
+body.tv-mode .tv-shoutout-card {
+  position:absolute; top:12%; left:4%; width:min(38%,395px); min-width:0;
+  display:grid; justify-items:center; gap:4px; pointer-events:none;
+  color:var(--cheer-ink,#FFE6A1); font-family:var(--cheer-font,system-ui,Arial,sans-serif);
+  text-align:center; background:none!important; border:0!important;
+  padding:6px 4px 8px; box-shadow:none!important;
+  transform-origin:center; animation:cheerWordPop 3.2s ease-out both;
+}
+body.tv-mode .tv-shoutout-card[data-slot="2"] {left:auto;right:4%;top:25%;animation-name:cheerWordPopRight;}
+body.tv-mode .tv-shoutout-card .tv-shoutout-word {
+  position:relative; z-index:1; display:block; width:max-content; max-width:100%;
+  font-size:clamp(19px,3.6vw,51px); font-weight:var(--cheer-weight,950);
+  font-family:var(--cheer-font,system-ui,Arial,sans-serif);
+  font-stretch:condensed; letter-spacing:var(--cheer-letter,.01em);
+  line-height:1.05; overflow-wrap:anywhere; white-space:normal;
+  color:var(--cheer-ink,#ffe6a1);
+  -webkit-text-stroke:clamp(.7px,.12vw,1.5px) var(--cheer-edge,#221221);
+  paint-order:stroke fill;
+  text-shadow:0 3px 3px rgba(0,0,0,.52),
+              3px 4px 0 var(--cheer-edge,#221221),
+              0 0 16px color-mix(in srgb,var(--cheer-a,#f7a73f) 50%,transparent);
+}
+body.tv-mode .tv-shoutout-card .tv-shoutout-mark {
+  font:900 clamp(14px,2vw,30px)/1 system-ui,sans-serif;
+  color:var(--cheer-a,#ffd46f);
+  text-shadow:0 2px 5px #000; transform:rotate(-10deg);
+}
+body.tv-mode .tv-shoutout-card .tv-shoutout-sender {
+  display:inline-block; max-width:94%; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; padding:4px 10px; border-radius:20px;
+  color:#fff; background:rgba(0,0,0,.89);
+  font:800 clamp(10px,1.2vw,14px)/1.2 system-ui,Arial,sans-serif;
+  text-shadow:none; letter-spacing:0;
+}
+body.tv-mode .tv-shoutout-card::before,
+body.tv-mode .tv-shoutout-card::after {
+  position:absolute; pointer-events:none; z-index:0;
+  color:var(--cheer-a,#ffc76b); font:900 clamp(15px,2vw,32px)/1 system-ui,sans-serif;
+  text-shadow:0 1px 3px rgba(0,0,0,.6);
+}
+body.tv-mode .tv-shoutout-card::before {content:var(--cheer-symbol,"✦"); left:0;top:12%;transform:rotate(-18deg);}
+body.tv-mode .tv-shoutout-card::after {content:var(--cheer-symbol,"✦");right:0;top:14%;transform:rotate(18deg);color:var(--cheer-b,#fff);}
+@keyframes cheerWordPop {
+  0% {opacity:0;transform:translateY(15px) scale(.74) rotate(calc(var(--cheer-angle,0deg) - 4deg));}
+  8% {opacity:1;transform:translateY(-3px) scale(1.10) rotate(var(--cheer-angle,0deg));}
+  17%,72% {opacity:1;transform:translateY(0) scale(1) rotate(var(--cheer-angle,0deg));}
+  100% {opacity:0;transform:translateY(-16px) scale(.93) rotate(var(--cheer-angle,0deg));}
+}
+@keyframes cheerWordPopRight {
+  0% {opacity:0;transform:translateY(15px) scale(.74) rotate(calc(var(--cheer-angle,0deg) + 4deg));}
+  8% {opacity:1;transform:translateY(-3px) scale(1.1) rotate(var(--cheer-angle,0deg));}
+  17%,72% {opacity:1;transform:translateY(0) scale(1) rotate(var(--cheer-angle,0deg));}
+  100% {opacity:0;transform:translateY(-16px) scale(.93) rotate(var(--cheer-angle,0deg));}
+}
+/* 29 independently authored type, color, symbol and motion palettes below. */
+body.guest-page[data-tv-theme="classic"],body.tv-mode[data-tv-theme="classic"] {
+  --cheer-ink:#FFE7A0; --cheer-a:#F38B2D; --cheer-b:#FFE8AA;
+  --cheer-edge:#29150E; --cheer-symbol:"✦";
+  --cheer-font:Impact,Arial Black,sans-serif; --cheer-angle:-2deg;
+  --cheer-letter:.035em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="neon"],body.tv-mode[data-tv-theme="neon"] {
+  --cheer-ink:#FB72FB; --cheer-a:#50F2FF; --cheer-b:#E3A5FF;
+  --cheer-edge:#170622; --cheer-symbol:"✧";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-4deg;
+  --cheer-letter:.035em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="studio"],body.tv-mode[data-tv-theme="studio"] {
+  --cheer-ink:#FFE8C9; --cheer-a:#C9924C; --cheer-b:#72A8D1;
+  --cheer-edge:#FFFFFF; --cheer-symbol:"•";
+  --cheer-font:Arial,sans-serif; --cheer-angle:0deg;
+  --cheer-letter:-.02em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="disco"],body.tv-mode[data-tv-theme="disco"] {
+  --cheer-ink:#FFDF4D; --cheer-a:#FF43C9; --cheer-b:#6DF8FF;
+  --cheer-edge:#280A5F; --cheer-symbol:"✦";
+  --cheer-font:Arial Black,Arial,sans-serif; --cheer-angle:4deg;
+  --cheer-letter:.07em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="ocean"],body.tv-mode[data-tv-theme="ocean"] {
+  --cheer-ink:#B7F7FB; --cheer-a:#54D8E1; --cheer-b:#A8EBD1;
+  --cheer-edge:#12364A; --cheer-symbol:"≈";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-2deg;
+  --cheer-letter:.02em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="christmas"],body.tv-mode[data-tv-theme="christmas"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#E92D4A; --cheer-b:#48CD8B;
+  --cheer-edge:#144323; --cheer-symbol:"❄";
+  --cheer-font:Georgia,serif; --cheer-angle:-2deg;
+  --cheer-letter:.025em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="spider"],body.tv-mode[data-tv-theme="spider"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#F23A49; --cheer-b:#418CF2;
+  --cheer-edge:#0D1C39; --cheer-symbol:"⌁";
+  --cheer-font:Arial Black,Arial,sans-serif; --cheer-angle:-3deg;
+  --cheer-letter:-.01em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="gold"],body.tv-mode[data-tv-theme="gold"] {
+  --cheer-ink:#FFF0BC; --cheer-a:#DEAB45; --cheer-b:#FDF2D1;
+  --cheer-edge:#43301C; --cheer-symbol:"❖";
+  --cheer-font:Georgia,Times New Roman,serif; --cheer-angle:0deg;
+  --cheer-letter:.04em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="pink"],body.tv-mode[data-tv-theme="pink"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#FF79B8; --cheer-b:#F5C4DD;
+  --cheer-edge:#681A52; --cheer-symbol:"♡";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-2deg;
+  --cheer-letter:.015em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="minimal"],body.tv-mode[data-tv-theme="minimal"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#777E88; --cheer-b:#323842;
+  --cheer-edge:#FFFFFF; --cheer-symbol:"•";
+  --cheer-font:Arial,sans-serif; --cheer-angle:0deg;
+  --cheer-letter:-.035em; --cheer-weight:800;
+}
+body.guest-page[data-tv-theme="maximal"],body.tv-mode[data-tv-theme="maximal"] {
+  --cheer-ink:#FFF34C; --cheer-a:#FC4D83; --cheer-b:#48F6EE;
+  --cheer-edge:#4D1573; --cheer-symbol:"✸";
+  --cheer-font:Impact,Arial Black,sans-serif; --cheer-angle:5deg;
+  --cheer-letter:.07em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="futuristic"],body.tv-mode[data-tv-theme="futuristic"] {
+  --cheer-ink:#C7F9FF; --cheer-a:#4CF4EF; --cheer-b:#8BBAFF;
+  --cheer-edge:#122A49; --cheer-symbol:"⌬";
+  --cheer-font:Arial,sans-serif; --cheer-angle:-1deg;
+  --cheer-letter:.105em; --cheer-weight:850;
+}
+body.guest-page[data-tv-theme="vector"],body.tv-mode[data-tv-theme="vector"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#EF5357; --cheer-b:#326AF1;
+  --cheer-edge:#162B53; --cheer-symbol:"◆";
+  --cheer-font:Arial Black,Arial,sans-serif; --cheer-angle:0deg;
+  --cheer-letter:.02em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="collage"],body.tv-mode[data-tv-theme="collage"] {
+  --cheer-ink:#FFF4CD; --cheer-a:#FC6399; --cheer-b:#D9E77B;
+  --cheer-edge:#44314D; --cheer-symbol:"✂";
+  --cheer-font:Georgia,serif; --cheer-angle:-5deg;
+  --cheer-letter:-.02em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="retro"],body.tv-mode[data-tv-theme="retro"] {
+  --cheer-ink:#FFE7A4; --cheer-a:#D68A61; --cheer-b:#93B395;
+  --cheer-edge:#3E2B28; --cheer-symbol:"✿";
+  --cheer-font:Georgia,Times New Roman,serif; --cheer-angle:-2deg;
+  --cheer-letter:.04em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="cyberpunk"],body.tv-mode[data-tv-theme="cyberpunk"] {
+  --cheer-ink:#D8FF42; --cheer-a:#37E5F5; --cheer-b:#EC4DFF;
+  --cheer-edge:#200B39; --cheer-symbol:"⚡";
+  --cheer-font:Arial Black,Arial,sans-serif; --cheer-angle:-5deg;
+  --cheer-letter:.065em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="popart"],body.tv-mode[data-tv-theme="popart"] {
+  --cheer-ink:#FFFF54; --cheer-a:#FF485B; --cheer-b:#45E2FB;
+  --cheer-edge:#1D2250; --cheer-symbol:"✸";
+  --cheer-font:Impact,Arial Black,sans-serif; --cheer-angle:7deg;
+  --cheer-letter:.08em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="glass"],body.tv-mode[data-tv-theme="glass"] {
+  --cheer-ink:#E1F8FF; --cheer-a:#7BC8F9; --cheer-b:#E2E4FF;
+  --cheer-edge:#2C3E6B; --cheer-symbol:"✧";
+  --cheer-font:Arial,sans-serif; --cheer-angle:0deg;
+  --cheer-letter:.035em; --cheer-weight:850;
+}
+body.guest-page[data-tv-theme="clay"],body.tv-mode[data-tv-theme="clay"] {
+  --cheer-ink:#FFF2E1; --cheer-a:#ECA78D; --cheer-b:#C1A6D6;
+  --cheer-edge:#68475B; --cheer-symbol:"●";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-3deg;
+  --cheer-letter:-.005em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="pixel"],body.tv-mode[data-tv-theme="pixel"] {
+  --cheer-ink:#A3FF63; --cheer-a:#7DFF49; --cheer-b:#E3EFD4;
+  --cheer-edge:#172228; --cheer-symbol:"+";
+  --cheer-font:Courier New,monospace; --cheer-angle:0deg;
+  --cheer-letter:-.08em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="editorial"],body.tv-mode[data-tv-theme="editorial"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#D6403B; --cheer-b:#111111;
+  --cheer-edge:#242424; --cheer-symbol:"§";
+  --cheer-font:Georgia,Times New Roman,serif; --cheer-angle:0deg;
+  --cheer-letter:.025em; --cheer-weight:800;
+}
+body.guest-page[data-tv-theme="y2k"],body.tv-mode[data-tv-theme="y2k"] {
+  --cheer-ink:#F9EAFF; --cheer-a:#E88CFF; --cheer-b:#6BF2EF;
+  --cheer-edge:#34115A; --cheer-symbol:"✧";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-4deg;
+  --cheer-letter:.065em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="swiss"],body.tv-mode[data-tv-theme="swiss"] {
+  --cheer-ink:#FFFFFF; --cheer-a:#D82F3B; --cheer-b:#555555;
+  --cheer-edge:#FFFFFF; --cheer-symbol:"+";
+  --cheer-font:Arial,sans-serif; --cheer-angle:0deg;
+  --cheer-letter:-.055em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="surreal"],body.tv-mode[data-tv-theme="surreal"] {
+  --cheer-ink:#FCE4AC; --cheer-a:#6AF0C5; --cheer-b:#F9A05D;
+  --cheer-edge:#3B1C59; --cheer-symbol:"◒";
+  --cheer-font:Georgia,serif; --cheer-angle:-6deg;
+  --cheer-letter:.03em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="bohemian"],body.tv-mode[data-tv-theme="bohemian"] {
+  --cheer-ink:#F4E1AF; --cheer-a:#D4A45D; --cheer-b:#EBC7A2;
+  --cheer-edge:#594035; --cheer-symbol:"☼";
+  --cheer-font:Georgia,serif; --cheer-angle:-2deg;
+  --cheer-letter:.025em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="victorian"],body.tv-mode[data-tv-theme="victorian"] {
+  --cheer-ink:#FFEDC1; --cheer-a:#B79057; --cheer-b:#E8C98F;
+  --cheer-edge:#3C1823; --cheer-symbol:"❦";
+  --cheer-font:Georgia,Times New Roman,serif; --cheer-angle:0deg;
+  --cheer-letter:.025em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="graffiti"],body.tv-mode[data-tv-theme="graffiti"] {
+  --cheer-ink:#FDFF5D; --cheer-a:#FF3FA0; --cheer-b:#7BFF57;
+  --cheer-edge:#252132; --cheer-symbol:"✸";
+  --cheer-font:Impact,Arial Black,sans-serif; --cheer-angle:-7deg;
+  --cheer-letter:.065em; --cheer-weight:950;
+}
+body.guest-page[data-tv-theme="aurora"],body.tv-mode[data-tv-theme="aurora"] {
+  --cheer-ink:#D8FFF1; --cheer-a:#71FFD2; --cheer-b:#9D8CFF;
+  --cheer-edge:#15333B; --cheer-symbol:"✧";
+  --cheer-font:Trebuchet MS,Arial,sans-serif; --cheer-angle:-2deg;
+  --cheer-letter:.045em; --cheer-weight:900;
+}
+body.guest-page[data-tv-theme="handwritten"],body.tv-mode[data-tv-theme="handwritten"] {
+  --cheer-ink:#FCE9B6; --cheer-a:#E8BB79; --cheer-b:#FFFFFF;
+  --cheer-edge:#483E32; --cheer-symbol:"✎";
+  --cheer-font:Comic Sans MS,Trebuchet MS,cursive; --cheer-angle:-5deg;
+  --cheer-letter:.005em; --cheer-weight:800;
+}
+
+/* Theme details: intentionally varied by theme family, not just recoloring. */
+body.tv-mode[data-tv-theme="neon"] .tv-shoutout-word {text-shadow:3px 3px #210B42,0 0 9px #49E9FF,0 0 25px #D95BFD;}
+body.tv-mode[data-tv-theme="neon"] .tv-shoutout-card::before {content:"⚡";}
+body.tv-mode[data-tv-theme="disco"] .tv-shoutout-word {text-shadow:2px 3px #301269,5px 6px #EF38A8,-2px -2px #58F8FF;}
+body.tv-mode[data-tv-theme="gold"] .tv-shoutout-word {font-style:italic;text-shadow:2px 3px #60431F,0 0 16px #DDB358;}
+body.tv-mode[data-tv-theme="studio"] .tv-shoutout-word,
+body.tv-mode[data-tv-theme="minimal"] .tv-shoutout-word,
+body.tv-mode[data-tv-theme="swiss"] .tv-shoutout-word {text-shadow:0 2px 4px rgba(0,0,0,.72),3px 3px var(--cheer-edge,#222);}
+body.tv-mode[data-tv-theme="ocean"] .tv-shoutout-word {font-style:italic; text-shadow:2px 3px #0A425A,0 0 14px #5FEBD6;}
+body.tv-mode[data-tv-theme="christmas"] .tv-shoutout-mark {animation:cheerTwinkle .9s steps(3,end) infinite;}
+body.tv-mode[data-tv-theme="spider"] .tv-shoutout-word {font-style:italic;transform:skewX(-8deg);text-shadow:4px 4px #DC273D,7px 7px #3670CD;}
+body.tv-mode[data-tv-theme="pink"] .tv-shoutout-word {text-shadow:2px 3px #9B3D86,0 0 13px #FF7CB5;}
+body.tv-mode[data-tv-theme="maximal"] .tv-shoutout-word {transform:skewX(-7deg);text-shadow:5px 4px #FF4F94,9px 8px #5EEED7;}
+body.tv-mode[data-tv-theme="futuristic"] .tv-shoutout-word {text-shadow:0 3px #143552,0 0 15px #4CF4EF;}
+body.tv-mode[data-tv-theme="vector"] .tv-shoutout-word {text-shadow:5px 5px #2862EB,9px 8px #E74D5B;}
+body.tv-mode[data-tv-theme="collage"] .tv-shoutout-word {transform:rotate(-5deg);text-shadow:5px 5px #EB6896,-3px -3px #EADB89;}
+body.tv-mode[data-tv-theme="retro"] .tv-shoutout-word {font-style:italic;text-shadow:3px 3px #453021,6px 6px #BE7F64;}
+body.tv-mode[data-tv-theme="cyberpunk"] .tv-shoutout-word {transform:skewX(-9deg);text-shadow:4px 0 #E54AFE,-4px 0 #50EFFB,0 4px #1A0B32;}
+body.tv-mode[data-tv-theme="cyberpunk"] .tv-shoutout-mark {animation:cheerGlitch .45s steps(2,end) infinite;}
+body.tv-mode[data-tv-theme="popart"] .tv-shoutout-word {transform:rotate(-4deg) scaleX(1.03);text-shadow:5px 5px #142863,9px 9px #FF4D5B;}
+body.tv-mode[data-tv-theme="popart"] .tv-shoutout-card::before {content:"POW!";font:950 15px Impact,Arial Black,sans-serif;transform:rotate(-16deg);}
+body.tv-mode[data-tv-theme="glass"] .tv-shoutout-word {text-shadow:0 2px #344F85,0 0 17px rgba(148,225,255,.65);}
+body.tv-mode[data-tv-theme="clay"] .tv-shoutout-word {text-shadow:3px 5px #85546A,5px 7px #9C7187;}
+body.tv-mode[data-tv-theme="pixel"] .tv-shoutout-word {font-size:clamp(16px,3vw,43px);letter-spacing:-.07em; text-shadow:4px 4px #1D3421,8px 8px #659A2B;}
+body.tv-mode[data-tv-theme="pixel"] .tv-shoutout-card {animation-timing-function:steps(8,end);}
+body.tv-mode[data-tv-theme="editorial"] .tv-shoutout-word {font-style:italic;text-shadow:3px 3px #C63638;}
+body.tv-mode[data-tv-theme="y2k"] .tv-shoutout-word {text-shadow:2px 2px #6343A1,5px 5px #D97AF1,0 0 12px #75D5F7;}
+body.tv-mode[data-tv-theme="swiss"] .tv-shoutout-word {text-transform:uppercase;letter-spacing:-.07em;}
+body.tv-mode[data-tv-theme="swiss"] .tv-shoutout-card::before {content:"+";font-size:32px;}
+body.tv-mode[data-tv-theme="surreal"] .tv-shoutout-word {font-style:italic; transform:rotate(4deg);text-shadow:-6px 4px #6AF0C5,4px -3px #EE9D65;}
+body.tv-mode[data-tv-theme="bohemian"] .tv-shoutout-word {font-style:italic;letter-spacing:.065em;text-shadow:3px 4px #81572D;}
+body.tv-mode[data-tv-theme="victorian"] .tv-shoutout-word {font-style:italic;letter-spacing:.045em;text-shadow:2px 3px #6B4A28,4px 5px #372A26;}
+body.tv-mode[data-tv-theme="graffiti"] .tv-shoutout-word {transform:skewX(-10deg);text-shadow:4px 3px #14121A,7px 6px #F6359A,-3px -3px #79EF40;}
+body.tv-mode[data-tv-theme="aurora"] .tv-shoutout-word {text-shadow:0 3px #254E66,0 0 15px #7FE8ED,0 0 25px #9B89FF;}
+body.tv-mode[data-tv-theme="handwritten"] .tv-shoutout-word {font-style:italic;letter-spacing:-.025em;text-shadow:2px 2px #634E40;}
+@keyframes cheerTwinkle {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.65;transform:scale(.8) rotate(15deg)}}
+@keyframes cheerGlitch {0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-1px)}}
+@media (max-width:600px) {
+  body.guest-page .guest-cheer-nav {gap:5px;}
+  body.guest-page .guest-shoutout-choice {min-height:36px;padding:5px 6px;}
+  body.tv-mode .tv-shoutout-card {width:43%;}
+  body.tv-mode .tv-shoutout-card .tv-shoutout-word {font-size:clamp(17px,3.3vw,32px);}
+}
+@media (max-width:360px) {
+  body.guest-page .guest-shoutout-choice {gap:5px;padding-inline:4px;}
+  body.guest-page .guest-shoutout-choice strong {font-size:.7rem;}
+  body.guest-page .guest-shoutout-deco {font-size:.88rem;}
+}
+html.ok-low-memory body.tv-mode .tv-shoutout-word {text-shadow:2px 3px 0 var(--cheer-edge,#221221)!important;}
+html.ok-low-memory body.tv-mode .tv-shoutout-mark {animation:none!important;}
+@media (prefers-reduced-motion:reduce) {
+  body.tv-mode .tv-shoutout-card {animation-duration:3.2s!important;}
+  body.tv-mode .tv-shoutout-card .tv-shoutout-mark {animation:none!important;}
+  body.guest-page .guest-shoutout-choice {transition:none!important;}
+}
+
+/* On older TV browsers keep the selected theme recognizable but static.
+ * Avoid continuously recompositing the decorative background during video.
+ */
+html.ok-low-memory body.tv-mode::before,
+html.ok-low-memory body.tv-mode .tv-karaoke-header::after,
+html.ok-low-memory body.tv-mode .tv-retro-bar::after {
+  animation:none!important;
+  filter:none!important;
+  will-change:auto!important;
+}
+html.ok-low-memory body.tv-mode .tv-reaction-layer {
+  contain:layout paint;
+}

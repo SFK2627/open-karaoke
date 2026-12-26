@@ -1,4 +1,5 @@
-import { makeReactionGlyph, reactionKind } from "./reaction-art-v16.js?v=20261226-r16-final";
+import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261226-cheers-v18-art";
+import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
   initFirebase,
@@ -109,6 +110,7 @@ const tvQrSessionCode = document.querySelector("#tvQrSessionCode");
 const tvNowSingerPreview = document.querySelector("#tvNowSingerPreview");
 const tvNextSingerPreview = document.querySelector("#tvNextSingerPreview");
 const tvReactionLayer = document.querySelector("#tvReactionLayer");
+const tvShoutoutLayer = document.querySelector("#tvShoutoutLayer");
 const tvDedicationOverlay = document.querySelector("#tvDedicationOverlay");
 const tvDedicationText = document.querySelector("#tvDedicationText");
 const tvDedicationFrom = document.querySelector("#tvDedicationFrom");
@@ -145,6 +147,16 @@ let unsubscribeSettings = null;
 let unsubscribeCurrentSong = null;
 let unsubscribeControlRequests = null;
 let unsubscribeReactions = null;
+let unsubscribeShoutouts = null;
+const seenShoutoutEventIds = new Set();
+let shoutoutCleanupRunning = false;
+let shoutoutCleanupTimer = null;
+let shoutoutSessionId = null;
+let shoutoutPositionCounter = 0;
+const SHOUTOUT_VISIBLE_MAX = 3;
+const SHOUTOUT_LISTENER_WINDOW = 100;
+const SHOUTOUT_VISIBLE_MS = 3200;
+const SHOUTOUT_CLEANUP_AFTER_MS = 90000;
 let processingSingerControls = false;
 const handledSingerRequestIds = new Set();
 const seenReactionEventIds = new Set();
@@ -618,6 +630,7 @@ function applyTvTheme(theme) {
   const changed = normalized !== activeTvTheme;
   activeTvTheme = normalized;
   document.body.dataset.tvTheme = normalized;
+  warmReactionArt(normalized);
   if (tvThemeSelect && tvThemeSelect.value !== normalized) tvThemeSelect.value = normalized;
   if (tvThemeQuickSelect && tvThemeQuickSelect.value !== normalized) tvThemeQuickSelect.value = normalized;
   localStorage.setItem("openKaraokeTvTheme", normalized);
@@ -767,14 +780,83 @@ function showTvReaction(reaction) {
     item.style.setProperty("--reaction-delay", reducedMotion ? "0s" : `-${(Math.random() * .85).toFixed(2)}s`);
     const glyph = makeReactionGlyph(emoji);
     if (glyph) item.appendChild(glyph);
+    if (index === 0) {
+      const name = document.createElement('small');
+      name.className = 'tv-reaction-sender';
+      name.textContent = String(reaction?.singerName || 'Guest').slice(0,30);
+      item.appendChild(name);
+    }
     fragment.appendChild(item);
     burst.push(item);
   }
   tvReactionLayer.appendChild(fragment);
-  while (tvReactionLayer.children.length > REACTION_VISIBLE_MAX) {
+  const visibleLimit = document.documentElement.classList.contains('ok-low-memory') ? 48 : REACTION_VISIBLE_MAX;
+  while (tvReactionLayer.children.length > visibleLimit) {
     tvReactionLayer.firstElementChild?.remove();
   }
   window.setTimeout(() => { burst.forEach(item => item.remove()); }, lifetime);
+}
+
+// Fixed built-in words only. Event IDs and sender names are verified by rules.
+function showTvShoutout(event) {
+  if (!tvShoutoutLayer || !document.body.classList.contains('tv-mode')) return;
+  const shoutout=getShoutout(event?.id);
+  if (!shoutout) return;
+  const node=document.createElement('div');
+  node.className='tv-shoutout-card';
+  node.dataset.shoutout=shoutout.id;
+  node.dataset.slot=String((shoutoutPositionCounter++ % 2) + 1);
+  const mark=document.createElement('span');
+  mark.className='tv-shoutout-mark'; mark.textContent=shoutout.icon;
+  const word=document.createElement('strong');
+  word.className='tv-shoutout-word'; word.textContent=shoutout.label;
+  const sender=document.createElement('small');
+  sender.className='tv-shoutout-sender';
+  sender.textContent=String(event.singerName || 'Guest').slice(0,30);
+  node.append(mark,word,sender);
+  tvShoutoutLayer.append(node);
+  while (tvShoutoutLayer.children.length > SHOUTOUT_VISIBLE_MAX) {
+    tvShoutoutLayer.firstElementChild?.remove();
+  }
+  window.setTimeout(() => node.remove(), SHOUTOUT_VISIBLE_MS);
+}
+
+function processShoutoutEvent(snapshot) {
+  const id=snapshot.key;
+  if (!id || seenShoutoutEventIds.has(id)) return;
+  seenShoutoutEventIds.add(id);
+  if (seenShoutoutEventIds.size > 700) seenShoutoutEventIds.delete(seenShoutoutEventIds.values().next().value);
+  const event=snapshot.val();
+  const age=hostServerNowMs() - Number(event?.createdAt || 0);
+  if (event?.createdAt && age >= -3000 && age <= 12000) showTvShoutout(event);
+}
+
+async function cleanupOldShoutouts(sessionId) {
+  if (!db || activeSessionId !== sessionId || shoutoutCleanupRunning) return;
+  shoutoutCleanupRunning=true;
+  try {
+    const path=`sessions/${sessionId}/shoutouts`;
+    const expired=query(ref(db,path),orderByChild('createdAt'),endAt(hostServerNowMs()-SHOUTOUT_CLEANUP_AFTER_MS),limitToFirst(200));
+    const snapshot=await get(expired);
+    const patch={};
+    snapshot.forEach(child => { patch[child.key]=null; });
+    if (Object.keys(patch).length && activeSessionId === sessionId) {
+      await update(ref(db,path),patch);
+    }
+  } catch(error) {
+    console.debug('Old shoutout cleanup skipped:',error?.message || error);
+  } finally { shoutoutCleanupRunning=false; }
+}
+
+function watchShoutouts(sessionId) {
+  unsubscribeShoutouts?.();
+  window.clearInterval(shoutoutCleanupTimer);
+  if (shoutoutSessionId !== sessionId) seenShoutoutEventIds.clear();
+  shoutoutSessionId=sessionId;
+  const events=query(ref(db,`sessions/${sessionId}/shoutouts`),orderByChild('createdAt'),limitToLast(SHOUTOUT_LISTENER_WINDOW));
+  unsubscribeShoutouts=onChildAdded(events,processShoutoutEvent,
+    error => console.debug('Shoutout listener paused:',error?.message || error));
+  shoutoutCleanupTimer=window.setInterval(() => cleanupOldShoutouts(sessionId),25000);
 }
 
 function processReactionEvent(snapshot) {
@@ -1826,6 +1908,7 @@ async function showSession(sessionId) {
   watchCurrentSong(sessionId);
   watchSingerControls(sessionId);
   watchReactions(sessionId);
+  watchShoutouts(sessionId);
   await setupHostPresence(sessionId);
   await ensurePlayer();
   startPlaybackSyncHeartbeat();
@@ -2022,7 +2105,11 @@ function unsubscribeRoomListeners() {
   unsubscribeCurrentSong?.();
   unsubscribeControlRequests?.();
   unsubscribeReactions?.();
+  unsubscribeShoutouts?.();
   window.clearInterval(reactionCleanupTimer);
+  window.clearInterval(shoutoutCleanupTimer);
+  shoutoutCleanupTimer = null;
+  tvShoutoutLayer?.replaceChildren();
   reactionCleanupTimer = null;
   unsubscribeServerTimeOffset?.();
   unsubscribeGuests = null;
@@ -2032,6 +2119,7 @@ function unsubscribeRoomListeners() {
   unsubscribeCurrentSong = null;
   unsubscribeControlRequests = null;
   unsubscribeReactions = null;
+  unsubscribeShoutouts = null;
   unsubscribeServerTimeOffset = null;
 }
 

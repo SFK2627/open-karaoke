@@ -1,11 +1,11 @@
 /* Open Karaoke V16: theme-specific, completely borderless floating reactions.
  * The original emoji values remain the Firebase wire protocol.
- * Each of the 29 TV themes selects 5 locally bundled transparent artworks.
+ * Each of the 29 TV themes selects 5 locally bundled transparent V18 artworks.
  * No badges, circular backing plates, outlines around buttons, or network APIs.
  */
 const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh'});
 const THEMES = new Set('classic neon studio disco ocean christmas spider gold pink minimal maximal futuristic vector collage retro cyberpunk popart glass clay pixel editorial y2k swiss surreal bohemian victorian graffiti aurora handwritten'.split(' '));
-const ROOT = new URL('../assets/reactions/v16-themes/', import.meta.url).href;
+const ROOT = new URL('../assets/reactions/v18-themes/', import.meta.url).href;
 const FALLBACK = new URL('../assets/reactions/', import.meta.url).href;
 
 export function reactionKind(emoji) { return KINDS[emoji] || null; }
@@ -68,5 +68,22 @@ export function syncReactionButtonTheme(root=document) {
     delete img.dataset.fallbackUsed;
     img.parentElement.dataset.r16Theme = theme;
     img.src = artworkSrc(kind,theme);
+  });
+}
+
+// Pre-warm only the active theme, not 145 assets on low-memory TVs.
+// No extra Firebase or external network traffic. URL cache shares with particles.
+let warmedTheme = '';
+let warmingImages = [];
+export function warmReactionArt(theme = currentReactionTheme()) {
+  const selected=THEMES.has(theme) ? theme : 'classic';
+  if (selected === warmedTheme) return;
+  warmedTheme=selected;
+  warmingImages=Object.values(KINDS).map(kind => {
+    const image=new Image();
+    image.decoding='async';
+    image.src=artworkSrc(kind,selected);
+    image.decode?.().catch(() => {});
+    return image;
   });
 }

@@ -1,4 +1,5 @@
-import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261226-r16-final";
+import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261226-cheers-v18-art";
+import { SHOUTOUTS, getShoutout, mountShoutoutChoices } from "./shoutouts-v18.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
@@ -106,6 +107,31 @@ const dedicationInput = document.querySelector("#dedicationInput");
 const guestReactionDock = document.querySelector("#guestReactionDock");
 // Solid, always-visible SVG artwork; data-reaction values remain unchanged.
 hydrateReactionButtons(guestReactionDock || document);
+const guestShoutoutDock = document.querySelector("#guestShoutoutDock");
+const guestEmojiTab = document.querySelector("#guestEmojiTab");
+const guestWordsTab = document.querySelector("#guestWordsTab");
+mountShoutoutChoices(guestShoutoutDock);
+function selectCheerTab(next) {
+  const words = next === 'words';
+  guestReactionDock.hidden = words;
+  guestShoutoutDock.hidden = !words;
+  guestEmojiTab.setAttribute('aria-selected', String(!words));
+  guestWordsTab.setAttribute('aria-selected', String(words));
+  guestEmojiTab.tabIndex = words ? -1 : 0;
+  guestWordsTab.tabIndex = words ? 0 : -1;
+}
+guestEmojiTab?.addEventListener('click', () => selectCheerTab('reactions'));
+guestWordsTab?.addEventListener('click', () => selectCheerTab('words'));
+for (const tab of [guestEmojiTab,guestWordsTab]) {
+  tab?.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 'reactions' : event.key === 'End' ? 'words'
+      : tab === guestEmojiTab ? 'words' : 'reactions';
+    selectCheerTab(next);
+    (next === 'words' ? guestWordsTab : guestEmojiTab).focus();
+  });
+}
 const guestFloatShell = document.querySelector("#guestFloatShell");
 const guestFloatButton = document.querySelector("#guestFloatButton");
 const guestFloatHint = document.querySelector("#guestFloatHint");
@@ -761,19 +787,33 @@ window.addEventListener("resize", requestFloatArrange);
 window.visualViewport?.addEventListener("resize", requestFloatArrange);
 window.visualViewport?.addEventListener("scroll", requestFloatArrange);
 
-function sendLiveReaction(emoji) {
-  if (!activeSessionId || !db || !user?.uid || !activeName || roomPanel?.hidden) return null;
-  if (!REACTION_EMOJIS.has(emoji)) return null;
+function canSendCheer() {
+  if (!activeSessionId || !db || !user?.uid || !activeName || roomPanel?.hidden) return false;
   const now = Date.now();
   recentReactionTaps = recentReactionTaps.filter(time => now - time < REACTION_BURST_WINDOW_MS);
-  if (recentReactionTaps.length >= REACTION_BURST_MAX) return null;
+  if (recentReactionTaps.length >= REACTION_BURST_MAX) return false;
   recentReactionTaps.push(now);
+  return true;
+}
 
+function sendLiveReaction(emoji) {
+  if (!REACTION_EMOJIS.has(emoji) || !canSendCheer()) return null;
   // Firebase push IDs are unique across phones and rapid clicks. No lost taps
   // from concurrent writes to the same guest's old /reactions/$uid record.
   const eventRef = push(ref(db, `sessions/${activeSessionId}/reactions`));
   return set(eventRef, {
     emoji,
+    guestId: user.uid,
+    singerName: activeName,
+    createdAt: serverTimestamp()
+  });
+}
+
+function sendLiveShoutout(id) {
+  if (!getShoutout(id) || !canSendCheer()) return null;
+  const eventRef=push(ref(db, `sessions/${activeSessionId}/shoutouts`));
+  return set(eventRef, {
+    id,
     guestId: user.uid,
     singerName: activeName,
     createdAt: serverTimestamp()
@@ -1970,6 +2010,28 @@ guestReactionDock?.addEventListener("click", event => {
       reactionErrorNoticeAt = Date.now();
       const denied = String(error?.code || "").includes("permission-denied") || /permission.denied/i.test(String(error?.message || ""));
       showGuestToast(denied ? "Reactions blocked. Ask the host to publish the V4 database rules." : "Reaction couldn't send. Check your connection.", { error: true });
+    }
+  });
+});
+
+guestShoutoutDock?.addEventListener('click', event => {
+  const button=event.target.closest('[data-shoutout]');
+  if (!button || !guestShoutoutDock.contains(button)) return;
+  const shoutout=getShoutout(button.dataset.shoutout);
+  if (!shoutout) return;
+  let request;
+  try { request=sendLiveShoutout(shoutout.id); }
+  catch (error) { console.warn('Shoutout could not start:', error); return; }
+  if (!request) return;
+  button.classList.remove('is-sent');
+  void button.offsetWidth;
+  button.classList.add('is-sent');
+  window.setTimeout(() => button.classList.remove('is-sent'), 380);
+  request.catch(error => {
+    if (Date.now() - reactionErrorNoticeAt > 9000) {
+      reactionErrorNoticeAt = Date.now();
+      const denied=String(error?.code || '').includes('permission-denied') || /permission.denied/i.test(String(error?.message || ''));
+      showGuestToast(denied ? 'Shoutouts blocked. Host needs to publish the V18 Firebase rules.' : 'Shoutout could not send. Check your connection.', {error:true});
     }
   });
 });

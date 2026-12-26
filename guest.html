@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-theme-vector-v7">
   <link rel="stylesheet" href="./css/performance-v11.css?v=20261224-perf-v11">
   <link rel="stylesheet" href="./css/reactions-v16.css?v=20261226-r16-final">
+  <link rel="stylesheet" href="./css/cheers-v18.css?v=20261226-cheers-v18">
   <link rel="stylesheet" href="./css/float-onboarding-v16.css?v=20261226-r16-final">
 </head>
 <body class="guest-page">
@@ -254,8 +255,11 @@
           <button class="btn btn-secondary guest-own-control-btn" id="guestPlayPauseBtn" type="button">⏸ Pause</button>
           <button class="btn btn-danger guest-own-control-btn" id="guestSkipBtn" type="button">⏭ Skip My Song</button>
         </div>
-    <div class="guest-float-section-title">Send a reaction</div>
-      <div class="guest-reaction-dock" id="guestReactionDock" aria-label="Live reactions">
+    <div class="guest-cheer-nav" role="tablist" aria-label="Send cheers to the TV">
+      <button type="button" id="guestEmojiTab" role="tab" aria-selected="true" aria-controls="guestReactionDock">❤️ Reactions</button>
+      <button type="button" id="guestWordsTab" role="tab" aria-selected="false" aria-controls="guestShoutoutDock">💬 Shoutouts</button>
+    </div>
+      <div class="guest-reaction-dock" id="guestReactionDock" role="tabpanel" aria-labelledby="guestEmojiTab" aria-label="Live reactions">
         <span class="guest-reaction-label">React</span>
         <button type="button" class="guest-reaction-btn" data-reaction="👏" aria-label="Clap reaction"><span class="ok-r15-fallback" aria-hidden="true">👏</span></button>
         <button type="button" class="guest-reaction-btn" data-reaction="❤️" aria-label="Heart reaction"><span class="ok-r15-fallback" aria-hidden="true">❤️</span></button>
@@ -263,6 +267,7 @@
         <button type="button" class="guest-reaction-btn" data-reaction="🎤" aria-label="Microphone reaction"><span class="ok-r15-fallback" aria-hidden="true">🎤</span></button>
         <button type="button" class="guest-reaction-btn" data-reaction="😂" aria-label="Laugh reaction"><span class="ok-r15-fallback" aria-hidden="true">😂</span></button>
       </div>
+      <div class="guest-shoutout-dock" id="guestShoutoutDock" role="tabpanel" aria-labelledby="guestWordsTab" aria-label="Ten built-in karaoke shoutouts" hidden></div>
     </section>
   </div>
 
@@ -299,6 +304,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261226-v16-final"></script>
+  <script type="module" src="./js/guest.js?v=20261226-cheers-v18"></script>
 </body>
 </html>
