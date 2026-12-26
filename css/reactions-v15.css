@@ -1,0 +1,148 @@
+/* Open Karaoke V15: bold familiar reaction artwork + unmistakably changing theme treatment.
+   Main emoji colors are 100% solid. Only the badge's saturated colors, geometry
+   and subtle accent effects adapt to the Host's chosen TV theme. */
+body.guest-page, body.tv-mode {
+  --r15-first:#423024; --r15-second:#EBB663; --r15-stroke:#FFDE97;
+  --r15-highlight:#FFF3C7; --r15-radius:50%; --r15-pattern:0;
+}
+
+.ok-r15-glyph {
+  display:block; width:100%; height:100%; min-width:0; min-height:0;
+  position:relative; isolation:isolate; box-sizing:border-box; flex:none;
+  border-radius:var(--r15-radius);
+  background:linear-gradient(138deg,var(--r15-first) 7%,var(--r15-second) 94%);
+  border:2px solid var(--r15-stroke);
+  box-shadow:inset 0 1px 0 var(--r15-highlight), 0 2px 5px rgba(0,0,0,.24);
+  overflow:visible;
+}
+/* Deliberate visual distinctions: speckled, duotone, line, paper-cut, and
+   retro halftone surfaces. A static layer costs no animation time. */
+.ok-r15-glyph::before {
+  content:""; pointer-events:none; position:absolute; inset:0; z-index:0;
+  border-radius:inherit; opacity:.42;
+  background:radial-gradient(circle at 18% 18%,var(--r15-highlight) 0 5%,transparent 6%),
+             radial-gradient(circle at 80% 83%,var(--r15-stroke) 0 7%,transparent 8%);
+}
+body.guest-page[data-tv-theme="neon"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="cyberpunk"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="futuristic"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="y2k"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="aurora"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="neon"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="cyberpunk"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="futuristic"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="y2k"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="aurora"] .ok-r15-glyph::before {
+  background:repeating-linear-gradient(135deg,transparent 0 7px,var(--r15-highlight) 8px, transparent 9px 15px);
+  opacity:.25;
+}
+body.guest-page[data-tv-theme="popart"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="pixel"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="vector"] .ok-r15-glyph::before,
+body.guest-page[data-tv-theme="maximal"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="popart"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="pixel"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="vector"] .ok-r15-glyph::before,
+body.tv-mode[data-tv-theme="maximal"] .ok-r15-glyph::before {
+  background:radial-gradient(circle,var(--r15-stroke) 0 1.5px,transparent 2px) 0 0 / 11px 11px;
+  opacity:.45;
+}
+body.guest-page[data-tv-theme="studio"] .ok-r15-glyph,
+body.guest-page[data-tv-theme="minimal"] .ok-r15-glyph,
+body.guest-page[data-tv-theme="swiss"] .ok-r15-glyph,
+body.guest-page[data-tv-theme="editorial"] .ok-r15-glyph,
+body.tv-mode[data-tv-theme="studio"] .ok-r15-glyph,
+body.tv-mode[data-tv-theme="minimal"] .ok-r15-glyph,
+body.tv-mode[data-tv-theme="swiss"] .ok-r15-glyph,
+body.tv-mode[data-tv-theme="editorial"] .ok-r15-glyph {
+  box-shadow:inset 0 1px 0 #ffffff, 0 2px 5px rgba(0,0,0,.16);
+}
+body.guest-page[data-tv-theme="pixel"] .ok-r15-glyph,
+body.tv-mode[data-tv-theme="pixel"] .ok-r15-glyph { box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),3px 3px 0 #000; }
+
+.ok-r15-glyph .ok-r15-artwork {
+  position:absolute; width:90%; height:90%; inset:5%;
+  object-fit:contain; z-index:2; pointer-events:none;
+  user-select:none; -webkit-user-select:none;
+}
+.ok-r15-clap-impact {position:absolute; inset:0; z-index:3;pointer-events:none;}
+.ok-r15-clap-impact::before, .ok-r15-clap-impact::after {
+  content:""; position:absolute; width:19%; height:9%; border-radius:20px;
+  background:var(--r15-highlight); border:1px solid var(--r15-stroke);
+  left:72%; top:5%; transform:rotate(-30deg); opacity:0;
+}
+.ok-r15-clap-impact::after {left:81%;top:24%;transform:rotate(28deg);}
+.ok-r15-music-note {
+  position:absolute;right:2%;top:-13%;z-index:3;
+  font:900 1.0em/1 Arial,sans-serif;
+  color:var(--r15-highlight);text-shadow:1px 1px var(--r15-first),-1px -1px var(--r15-first);
+  pointer-events:none;
+}
+
+/* Guest: full-size high contrast reaction actions; 5 across at 320px. */
+body.guest-page #guestReactionDock { gap:6px; align-items:center; }
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  position:relative; flex:1 1 0; min-width:0; width:auto;
+  height:54px; padding:4px; border:0; border-radius:12px;
+  display:grid; place-items:center;
+  background:var(--guest-panel-soft,#202942);
+  box-shadow:0 2px 5px rgba(0,0,0,.14);
+  transition:transform .12s ease,box-shadow .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn .ok-r15-glyph {
+  width:44px; height:44px; max-width:100%; max-height:100%;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:hover,
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  box-shadow:0 0 0 2px var(--r15-stroke),0 2px 8px rgba(0,0,0,.22);
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {outline:2px solid var(--guest-accent2-safe,#ffe5a1);outline-offset:2px;}
+body.guest-page #guestReactionDock .guest-reaction-btn:active,
+body.guest-page #guestReactionDock .guest-reaction-btn.is-popped { transform:scale(.94); }
+body.guest-page .guest-reaction-tap-bubble { width:47px;height:47px;filter:none; }
+body.guest-page .guest-reaction-tap-bubble .ok-r15-glyph {width:100%;height:100%;}
+
+/* TV particles retain the existing position, random 5–7 fanout and cleanup. */
+body.tv-mode .tv-floating-reaction {
+  width:clamp(58px,calc(6.1vw * var(--reaction-size,1)),110px);
+  height:clamp(58px,calc(6.1vw * var(--reaction-size,1)),110px);
+  display:grid; place-items:center;gap:0;border:0;background:none;filter:none;
+}
+body.tv-mode .tv-floating-reaction .ok-r15-glyph {width:100%;height:100%;}
+body.tv-mode .tv-floating-reaction small {margin-top:-2px;}
+
+/* Internal motion: the recognizable artwork acts, it does not just float. */
+.ok-r15-animated.ok-r15-clap .ok-r15-artwork {animation:r15Clap .55s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-clap .ok-r15-clap-impact::before,
+.ok-r15-animated.ok-r15-clap .ok-r15-clap-impact::after {animation:r15ClapFlash .55s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-heart .ok-r15-artwork {animation:r15Heart .9s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-fire .ok-r15-artwork {animation:r15Fire .88s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-mic .ok-r15-artwork {animation:r15Mic .95s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-mic .ok-r15-music-note {animation:r15Note .95s ease-in-out infinite;}
+.ok-r15-animated.ok-r15-laugh .ok-r15-artwork {animation:r15Laugh .7s ease-in-out infinite;}
+@keyframes r15Clap {0%,100%{transform:rotate(-9deg) scale(.91,1)} 45%,56%{transform:rotate(6deg) scale(1.10,.95)} 73%{transform:rotate(-5deg) scale(.96,1)}}
+@keyframes r15ClapFlash {0%,25%,75%,100%{opacity:0;}42%,58%{opacity:1;}}
+@keyframes r15Heart {0%,100%{transform:scale(1)}20%{transform:scale(1.17)}38%{transform:scale(.98)}57%{transform:scale(1.09)}74%{transform:scale(1)}}
+@keyframes r15Fire {0%,100%{transform:rotate(-5deg) scale(.96,1.06)}50%{transform:rotate(5deg) scale(1.05,.97)}}
+@keyframes r15Mic {0%,100%{transform:rotate(-10deg)}50%{transform:rotate(8deg) translateY(-2%);}}
+@keyframes r15Note {0%,100%{opacity:.7;transform:translate(0,3px) scale(.8)}50%{opacity:1;transform:translate(3px,-5px) scale(1.1)}}
+@keyframes r15Laugh {0%,100%{transform:rotate(-6deg) translateY(1%)}50%{transform:rotate(5deg) translateY(-5%)}}
+
+/* Keep every reaction recognizable even on 1GB host; remove costly effects. */
+html.ok-low-memory .ok-r15-animated .ok-r15-clap-impact,
+html.ok-low-memory .ok-r15-animated .ok-r15-music-note {display:none;}
+html.ok-low-memory .ok-r15-glyph {box-shadow:none;}
+@media (prefers-reduced-motion:reduce) {
+ .ok-r15-animated .ok-r15-artwork, .ok-r15-animated .ok-r15-music-note,
+ .ok-r15-animated .ok-r15-clap-impact::before,.ok-r15-animated .ok-r15-clap-impact::after {animation:none!important;}
+ body.guest-page #guestReactionDock .guest-reaction-btn {transition:none;}
+}
+@media(max-width:360px) {
+ body.guest-page #guestReactionDock {gap:4px;}
+ body.guest-page #guestReactionDock .guest-reaction-btn {height:46px;padding:3px;}
+ body.guest-page #guestReactionDock .guest-reaction-btn .ok-r15-glyph {width:36px;height:36px;}
+}
+
+body.guest-page .guest-reaction-label {display:none!important;}
+body.guest-page .ok-r15-fallback {font-size:1.65rem;line-height:1;}
