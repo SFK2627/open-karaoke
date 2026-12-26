@@ -1,4 +1,4 @@
-import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261226-cheers-v18-art";
+import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261227-v19-ten-reactions";
 import { SHOUTOUTS, getShoutout, mountShoutoutChoices } from "./shoutouts-v18.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
@@ -278,7 +278,7 @@ let watchAppliedPlaybackRate = 1;
 // Each accepted tap creates its own RTDB child, never overwriting another tap.
 const REACTION_BURST_WINDOW_MS = 2500;
 const REACTION_BURST_MAX = 35;
-const REACTION_EMOJIS = new Set(["👏", "❤️", "🔥", "🎤", "😂"]);
+const REACTION_EMOJIS = new Set(["👏", "❤️", "🔥", "🎤", "😂", "🤩", "🙌", "🎉", "💃", "💯"]);
 let recentReactionTaps = [];
 let reactionErrorNoticeAt = 0;
 let lastTurnAwareness = "idle";

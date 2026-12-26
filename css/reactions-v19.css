@@ -1,0 +1,68 @@
+/* V19: 10 borderless emoji reactions, organized in 5 x 2.
+   Preserves original 5 and V18 word shoutouts; art remains theme-specific. */
+body.guest-page #guestReactionDock:not([hidden]) {
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(46px,auto));
+  align-items:center!important;
+  justify-items:center;
+  column-gap:4px!important;
+  row-gap:6px!important;
+  width:100%!important;
+  padding:2px 0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  width:100%!important;
+  max-width:58px;
+  min-width:0;
+  height:51px!important;
+  min-height:44px;
+  padding:2px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  place-self:center;
+  touch-action:manipulation;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn .ok-r16-glyph {
+  width:45px;
+  height:45px;
+  max-width:100%;
+  max-height:100%;
+}
+body.guest-page #guestReactionDock .ok-r15-fallback {font-size:27px;}
+@media (max-width:360px) {
+  body.guest-page #guestReactionDock:not([hidden]) {column-gap:2px!important;row-gap:3px!important;}
+  body.guest-page #guestReactionDock .guest-reaction-btn {height:44px!important;}
+  body.guest-page #guestReactionDock .guest-reaction-btn .ok-r16-glyph {width:39px;height:39px;}
+}
+/* Each new reaction has a recognizable motion. Only transforms/opacity; no
+   GIF, JS animation loop, backdrop filter, extra Firebase writes, or frame. */
+.ok-r16-animated.ok-r16-starstruck .ok-r16-artwork {animation:v19Starstruck 1s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-handsup .ok-r16-artwork {animation:v19HandsUp .78s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-celebrate .ok-r16-artwork {animation:v19Celebrate .88s cubic-bezier(.26,.6,.25,1) infinite;}
+.ok-r16-animated.ok-r16-dance .ok-r16-artwork {animation:v19Dance .74s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-perfect .ok-r16-artwork {animation:v19Perfect .96s cubic-bezier(.25,.7,.35,1) infinite;}
+@keyframes v19Starstruck {0%,100%{transform:scale(1) rotate(-4deg)}35%{transform:scale(1.15) rotate(4deg)}65%{transform:scale(.97) rotate(-2deg)}}
+@keyframes v19HandsUp {0%,100%{transform:translateY(2px) rotate(-7deg)}50%{transform:translateY(-7px) rotate(7deg)}}
+@keyframes v19Celebrate {0%,100%{transform:translateY(2px) rotate(-9deg) scale(.96)}40%{transform:translateY(-5px) rotate(8deg) scale(1.12)}65%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes v19Dance {0%,100%{transform:translateX(-3px) rotate(-9deg)}50%{transform:translateX(4px) rotate(10deg)}}
+@keyframes v19Perfect {0%,100%{transform:scale(.98) rotate(-3deg)}26%{transform:scale(1.17) rotate(3deg)}50%{transform:scale(1.02) rotate(0deg)}76%{transform:scale(1.06) rotate(-2deg)}}
+html.ok-low-memory .ok-r16-animated.ok-r16-starstruck .ok-r16-artwork,
+html.ok-low-memory .ok-r16-animated.ok-r16-handsup .ok-r16-artwork,
+html.ok-low-memory .ok-r16-animated.ok-r16-celebrate .ok-r16-artwork,
+html.ok-low-memory .ok-r16-animated.ok-r16-dance .ok-r16-artwork,
+html.ok-low-memory .ok-r16-animated.ok-r16-perfect .ok-r16-artwork {animation-duration:1.4s!important;}
+@media (prefers-reduced-motion:reduce) {
+  .ok-r16-animated.ok-r16-starstruck .ok-r16-artwork,
+  .ok-r16-animated.ok-r16-handsup .ok-r16-artwork,
+  .ok-r16-animated.ok-r16-celebrate .ok-r16-artwork,
+  .ok-r16-animated.ok-r16-dance .ok-r16-artwork,
+  .ok-r16-animated.ok-r16-perfect .ok-r16-artwork {animation:none!important;}
+}
