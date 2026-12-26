@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="./css/guest-v2.css?v=20261224-guest-v2">
   <link rel="stylesheet" href="./css/guest-v4.css?v=20261224-theme-vector-v7">
   <link rel="stylesheet" href="./css/performance-v11.css?v=20261224-perf-v11">
-  <link rel="stylesheet" href="./css/reactions-v15-themes.css?v=20261226-r15">
-  <link rel="stylesheet" href="./css/reactions-v15.css?v=20261226-r15">
+  <link rel="stylesheet" href="./css/reactions-v16.css?v=20261226-r16-final">
+  <link rel="stylesheet" href="./css/float-onboarding-v16.css?v=20261226-r16-final">
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -225,6 +225,15 @@
         <path class="guest-float-heart-detail" d="M43 38.5c.5-1.1 1.6-1.6 2.7-1.3"/>
         <path class="guest-float-live-rays" d="M45.6 15.7l2.9-3M49.6 21.2h4.1"/>
       </svg>
+      <!-- First-time-only curved text; pointer-events:none; doesn't alter drag geometry. -->
+      <span class="guest-float-hint" id="guestFloatHint" aria-hidden="true" hidden>
+        <svg class="guest-float-hint-svg" viewBox="0 0 116 116" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+          <defs><path id="guestFloatHintArc" d="M 7 59 A 51 51 0 0 1 109 59"/></defs>
+          <text class="guest-float-hint-copy" text-anchor="middle"><textPath href="#guestFloatHintArc" startOffset="50%">TAP FOR CONTROLS &amp; REACT</textPath></text>
+          <g class="guest-float-hint-dots"><circle cx="24" cy="91" r="2.2"/><circle cx="92" cy="91" r="2.2"/></g>
+          <text class="guest-float-hint-copy" x="58" y="109" text-anchor="middle">KARAOKE</text>
+        </svg>
+      </span>
       <span class="guest-visually-hidden guest-float-label" id="guestFloatLabel">React &amp; Turn</span>
     </button>
   </div>
@@ -290,6 +299,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261226-v15-reactions"></script>
+  <script type="module" src="./js/guest.js?v=20261226-v16-final"></script>
 </body>
 </html>

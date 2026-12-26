@@ -1,0 +1,32 @@
+/* First-time Guest guidance curves around the EXISTING draggable mic.
+ * No button resize, no new hitbox, no separate tooltip/card, no pointer capture.
+ */
+body.guest-page .guest-float-shell {overflow:visible!important;}
+body.guest-page .guest-float-button {overflow:visible!important;}
+body.guest-page .guest-float-button .guest-float-hint[hidden] {display:none!important;}
+body.guest-page .guest-float-button .guest-float-hint {
+  position:absolute;left:calc(-28px + var(--hint-shift-x,0px));
+  top:calc(-28px + var(--hint-shift-y,0px));
+  width:116px;height:116px;display:block;z-index:2;
+  pointer-events:none!important;touch-action:none;user-select:none;
+  -webkit-user-select:none;
+}
+body.guest-page .guest-float-button .guest-float-hint-svg {
+  width:100%;height:100%;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.63));
+}
+body.guest-page .guest-float-button .guest-float-hint-copy {
+  fill:var(--guest-accent-2,var(--guest-text,#fff));
+  stroke:var(--guest-bg-b,#11151f);stroke-width:2.5px;
+  paint-order:stroke fill;stroke-linejoin:round;
+  font-family:system-ui,-apple-system,Arial,sans-serif;
+  font-size:8.4px;letter-spacing:.18px;font-weight:900;
+}
+body.guest-page .guest-float-button .guest-float-hint-dots {
+  fill:var(--guest-accent,var(--guest-text,#fff));
+  stroke:var(--guest-bg-b,#11151f);stroke-width:1px;
+}
+/* Static to save CPU on cheap TVs/phones; theme colors still sync live. */
+@media (prefers-reduced-motion:reduce) {
+ body.guest-page .guest-float-button .guest-float-hint-svg {filter:none;}
+}

@@ -1,4 +1,4 @@
-import { makeReactionGlyph, hydrateReactionButtons } from "./reaction-art-v15.js?v=20261226-v15-reactions";
+import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261226-r16-final";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {
   initFirebase,
@@ -108,6 +108,7 @@ const guestReactionDock = document.querySelector("#guestReactionDock");
 hydrateReactionButtons(guestReactionDock || document);
 const guestFloatShell = document.querySelector("#guestFloatShell");
 const guestFloatButton = document.querySelector("#guestFloatButton");
+const guestFloatHint = document.querySelector("#guestFloatHint");
 const guestFloatPanel = document.querySelector("#guestFloatPanel");
 const guestFloatModal = document.querySelector("#guestFloatModal");
 const guestFloatBackdrop = document.querySelector("#guestFloatBackdrop");
@@ -291,6 +292,7 @@ function applyGuestTheme(theme, { animate = true } = {}) {
   document.body.dataset.tvTheme = normalized;
   document.body.dataset.guestTheme = normalized;
   localStorage.setItem("openKaraokeGuestTheme", normalized);
+  syncReactionButtonTheme(guestReactionDock || document);
 
   if (guestThemeBadge) guestThemeBadge.textContent = TV_THEME_LABELS[normalized] || "Karaoke Theme";
   if (themeColorMeta) themeColorMeta.setAttribute("content", TV_THEME_META_COLORS[normalized] || "#0b1020");
@@ -541,6 +543,30 @@ let floatDrag = null;
 let floatSuppressClickUntil = 0;
 let floatPanelOpen = false;
 let floatResizeRaf = 0;
+// Shared per-browser onboarding flag: not tied to a Firebase room or user.
+// Dismissing happens ONLY when a real click/keyboard activation opens controls.
+const FLOAT_HINT_SEEN_KEY = "openKaraokeFloatHintSeenV16";
+let floatHintSeen = false;
+try { floatHintSeen = localStorage.getItem(FLOAT_HINT_SEEN_KEY) === "1"; } catch {}
+function dismissFloatHint() {
+  if (floatHintSeen) return;
+  floatHintSeen = true;
+  if (guestFloatHint) guestFloatHint.hidden = true;
+  try { localStorage.setItem(FLOAT_HINT_SEEN_KEY, "1"); } catch {}
+}
+// The visual circle never affects the 60x60 draggable button. Reposition only
+// the decorative SVG to keep curved copy inside the visible viewport.
+function arrangeFloatHint(x, y) {
+  if (!guestFloatHint || guestFloatHint.hidden || !guestFloatButton) return;
+  const v = floatViewport();
+  const idealX = x - 28, idealY = y - 28;
+  const xMax = v.x + v.width - 120;
+  const yMax = v.y + v.height - 120;
+  const targetX = clampFloat(idealX, v.x + 4, Math.max(v.x + 4, xMax));
+  const targetY = clampFloat(idealY, v.y + 4, Math.max(v.y + 4, yMax));
+  guestFloatButton.style.setProperty("--hint-shift-x", `${Math.round(targetX - idealX)}px`);
+  guestFloatButton.style.setProperty("--hint-shift-y", `${Math.round(targetY - idealY)}px`);
+}
 
 function floatViewport() {
   const visual = window.visualViewport;
@@ -592,6 +618,7 @@ function storeFloatPosition(x, y, persist = false) {
   if (guestFloatShell) {
     guestFloatShell.style.left = `${safeX}px`;
     guestFloatShell.style.top = `${safeY}px`;
+    arrangeFloatHint(safeX, safeY);
   }
   if (persist) {
     try { localStorage.setItem(GUEST_FLOAT_POSITION_KEY, JSON.stringify(floatPosition)); } catch {}
@@ -603,6 +630,7 @@ function arrangeFloat() {
   const p = floatPositionFromRatios();
   guestFloatShell.style.left = `${p.x}px`;
   guestFloatShell.style.top = `${p.y}px`;
+  arrangeFloatHint(p.x, p.y);
 }
 
 function setFloatOpen(open) {
@@ -614,6 +642,7 @@ function setFloatOpen(open) {
   guestFloatButton.setAttribute("aria-expanded", String(floatPanelOpen));
   guestFloatShell.classList.toggle("is-open", floatPanelOpen);
   if (floatPanelOpen) {
+    dismissFloatHint();
     // Focus stays in the fixed, centered modal, even if the launcher was dragged.
     guestFloatClose?.focus({ preventScroll: true });
   } else {
@@ -635,6 +664,7 @@ function showFloatingController(show) {
     return;
   }
   guestFloatShell.hidden = false;
+  if (guestFloatHint) guestFloatHint.hidden = floatHintSeen;
   arrangeFloat();
 }
 

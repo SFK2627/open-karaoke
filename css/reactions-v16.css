@@ -1,0 +1,98 @@
+/* V16: True borderless reactions. Only the transparent icon artwork and small
+ * action marks are visible. Each theme switches the artwork itself, not a badge.
+ */
+.ok-r16-glyph {
+  position:relative; display:block; width:100%; height:100%; box-sizing:border-box;
+  background:transparent!important; border:0!important; border-radius:0!important;
+  box-shadow:none!important; outline:0!important; overflow:visible!important;
+  isolation:isolate; flex:none;
+}
+.ok-r16-glyph::before,.ok-r16-glyph::after{display:none!important;content:none!important;}
+.ok-r16-artwork {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  object-fit:contain; z-index:2; pointer-events:none; user-select:none;
+  -webkit-user-drag:none; -webkit-user-select:none;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.54));
+}
+body.guest-page #guestReactionDock {gap:5px;align-items:center;}
+body.guest-page #guestReactionDock .guest-reaction-btn {
+  position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;
+  width:auto;height:54px;padding:4px 1px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important; box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent;transition:transform .14s ease!important;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn .ok-r16-glyph {
+  width:47px;height:47px;max-width:100%;max-height:100%;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:hover,
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  background:transparent!important; border:0!important; box-shadow:none!important;
+}
+/* Only the keyboard focus state gets a focus indicator for accessibility. */
+body.guest-page #guestReactionDock .guest-reaction-btn:focus-visible {
+  outline:2px solid var(--guest-accent2-safe,#eee)!important;
+  outline-offset:2px;
+}
+body.guest-page #guestReactionDock .guest-reaction-btn:active,
+body.guest-page #guestReactionDock .guest-reaction-btn.is-popped {transform:scale(.9)!important;}
+body.guest-page .guest-reaction-tap-bubble {width:47px;height:47px;filter:none;}
+body.guest-page .guest-reaction-tap-bubble .ok-r16-glyph {width:100%;height:100%;}
+body.guest-page .guest-reaction-label {display:none!important;}
+body.tv-mode .tv-floating-reaction {
+  display:grid;place-items:center;gap:0;border:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;
+  width:clamp(54px,calc(6.5vw * var(--reaction-size,1)),112px);
+  height:clamp(54px,calc(6.5vw * var(--reaction-size,1)),112px);
+}
+body.tv-mode .tv-floating-reaction .ok-r16-glyph {width:100%;height:100%;}
+body.tv-mode .tv-floating-reaction .ok-r16-artwork {
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.75)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+}
+body.tv-mode .tv-floating-reaction small {margin-top:-2px;}
+.ok-r16-impact {position:absolute;inset:0;pointer-events:none;}
+.ok-r16-impact::before,.ok-r16-impact::after {
+  content:"";position:absolute;width:16%;height:4%;left:80%;top:16%;
+  background:var(--guest-accent-2,var(--tv-accent-2,#FFE8AD));
+  border:0!important;border-radius:3px;transform:rotate(-36deg);opacity:0;
+}
+.ok-r16-impact::after {top:32%;left:87%;transform:rotate(22deg);}
+.ok-r16-note {position:absolute;z-index:3;top:-11%;right:0%;pointer-events:none;
+  font:900 1em/1 Arial,sans-serif;
+  color:var(--guest-accent-2,var(--tv-accent-2,#fff));
+  text-shadow:0 1px 2px #12151F;
+}
+/* Motion stays small and cheap (transform/opacity only). */
+.ok-r16-animated.ok-r16-clap .ok-r16-artwork {animation:r16Clap .6s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-clap .ok-r16-impact::before,
+.ok-r16-animated.ok-r16-clap .ok-r16-impact::after {animation:r16Flash .6s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-heart .ok-r16-artwork {animation:r16Heart .9s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-fire .ok-r16-artwork {animation:r16Fire .88s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-mic .ok-r16-artwork {animation:r16Mic .95s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-mic .ok-r16-note {animation:r16Note .95s ease-in-out infinite;}
+.ok-r16-animated.ok-r16-laugh .ok-r16-artwork {animation:r16Laugh .7s ease-in-out infinite;}
+@keyframes r16Clap {0%,100%{transform:rotate(-8deg) scale(.91,1)}43%,57%{transform:rotate(6deg) scale(1.1,.95)}75%{transform:rotate(-5deg) scale(.98,1)}}
+@keyframes r16Flash {0%,25%,75%,100%{opacity:0}40%,60%{opacity:1}}
+@keyframes r16Heart {0%,100%{transform:scale(1)}18%{transform:scale(1.15)}36%{transform:scale(1)}55%{transform:scale(1.08)}76%{transform:scale(1)}}
+@keyframes r16Fire {0%,100%{transform:rotate(-5deg) scale(.97,1.07)}50%{transform:rotate(6deg) scale(1.04,.95)}}
+@keyframes r16Mic {0%,100%{transform:rotate(-11deg)}50%{transform:rotate(9deg) translateY(-2%)}}
+@keyframes r16Note {0%,100%{opacity:.65;transform:translateY(3px) scale(.8)}50%{opacity:1;transform:translate(3px,-5px) scale(1.1)}}
+@keyframes r16Laugh {0%,100%{transform:rotate(-7deg) translateY(1%)}50%{transform:rotate(6deg) translateY(-6%)}}
+/* Distinct motion styles support distinct artwork themes without extra timers. */
+body:is(.guest-page,.tv-mode)[data-tv-theme="pixel"] .ok-r16-animated .ok-r16-artwork {animation-timing-function:steps(3,end)!important;image-rendering:pixelated;}
+body:is(.guest-page,.tv-mode)[data-tv-theme="disco"] .ok-r16-animated .ok-r16-artwork {animation-duration:.52s!important;}
+body:is(.guest-page,.tv-mode)[data-tv-theme="gold"] .ok-r16-animated .ok-r16-artwork {animation-duration:1.18s!important;}
+body:is(.guest-page,.tv-mode)[data-tv-theme="cyberpunk"] .ok-r16-animated .ok-r16-artwork {animation-duration:.47s!important;}
+body:is(.guest-page,.tv-mode)[data-tv-theme="clay"] .ok-r16-animated .ok-r16-artwork {animation-timing-function:cubic-bezier(.4,0,.2,1.5)!important;}
+body:is(.guest-page,.tv-mode)[data-tv-theme="popart"] .ok-r16-animated .ok-r16-artwork {animation-duration:.65s!important;animation-timing-function:steps(4,end)!important;}
+html.ok-low-memory .ok-r16-animated .ok-r16-impact,html.ok-low-memory .ok-r16-animated .ok-r16-note {display:none;}
+html.ok-low-memory .ok-r16-artwork {filter:none!important;}
+@media (prefers-reduced-motion:reduce) {
+  .ok-r16-animated .ok-r16-artwork,.ok-r16-animated .ok-r16-note,
+  .ok-r16-animated .ok-r16-impact::before,.ok-r16-animated .ok-r16-impact::after {animation:none!important;}
+}
+@media(max-width:360px) {
+  body.guest-page #guestReactionDock {gap:3px;}
+  body.guest-page #guestReactionDock .guest-reaction-btn {height:47px;padding:1px!important;}
+  body.guest-page #guestReactionDock .guest-reaction-btn .ok-r16-glyph {width:41px;height:41px;}
+}
