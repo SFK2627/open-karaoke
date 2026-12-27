@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./css/host-v17.css?v=20261226-horizontal-host-v17">
   <link rel="stylesheet" href="./css/host-v22.css?v=20261227-v24-natural-icons-only">
   <link rel="stylesheet" href="./css/real-audio-meter-v25.css?v=20261227-real-audio-v25">
+  <link rel="stylesheet" href="./css/full-progress-equalizer-v26.css?v=20261227-v26">
 </head>
 <body class="host-page">
   <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
@@ -212,6 +213,12 @@
             <button class="tv-icon-btn tv-full-toggle host-icon-only" id="tvFullToggleBtn" type="button" title="Switch to Full Video Mode (V)" aria-label="Switch to Full Video Mode" aria-pressed="false"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-maximize"></use></svg></button>
             <button class="tv-icon-btn host-icon-only" id="tvQrToggleBtn" type="button" title="Show guest QR (Q)" aria-label="Show QR code"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-qr"></use></svg></button>
             <button class="tv-icon-btn host-icon-only" id="tvExitBtn" type="button" title="Exit TV mode (F)" aria-label="Exit TV mode"><svg class="host-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#host-icon-exit"></use></svg></button>
+          </div>
+          <div class="full-mode-video-progress" id="fullModeProgress" role="progressbar" aria-label="YouTube video playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Waiting for video duration" hidden>
+            <span class="full-mode-video-progress-track"></span>
+            <span class="full-mode-video-progress-fill" id="fullModeProgressFill"></span>
+            <span class="full-mode-video-progress-handle" id="fullModeProgressHandle"></span>
+            <span class="full-mode-video-progress-remaining" id="fullModeProgressRemaining">—</span>
           </div>
         </div>
 
@@ -490,18 +497,19 @@
   </div>
 
   <div class="tv-real-meter-controls" id="tvMeterMenu" role="dialog" aria-label="Actual audio meter source" hidden>
-    <strong class="tv-real-meter-popover-title">REAL AUDIO METER</strong>
+    <strong class="tv-real-meter-popover-title">EQUALIZER SOURCE</strong>
     <button type="button" id="tvMeterTabAudioBtn" title="Share this tab with audio to measure real YouTube sound">Connect Tab Audio</button>
     <button type="button" id="tvMeterMicBtn" title="Use room microphone sound (ambient, not direct YouTube audio)">Use Room Mic</button>
+    <button type="button" id="tvMeterVisualBtn" title="Decorative animated bars, not an audio measurement" aria-pressed="false">Visual Equalizer · Simulated</button>
     <span class="tv-real-meter-source-status" id="tvMeterSourceStatus" role="status" aria-live="polite">NO AUDIO SOURCE</span>
-    <small>For real YouTube levels, share this tab with audio. Room Mic measures ambient sound. No simulated bars.</small>
+    <small>Tab audio and mic use real sound. Visual Equalizer is decorative only, not beat detection. It stops when muted or paused.</small>
   </div>
   <div class="tv-theme-menu-v10" id="tvThemeMenuV10" role="listbox" tabindex="-1" aria-label="Choose TV Theme" hidden>
     <div class="tv-theme-menu-title" aria-hidden="true"><span>TV THEMES</span><span class="tv-theme-menu-count">29</span></div>
     <div class="tv-theme-menu-options" id="tvThemeMenuOptionsV10"></div>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script type="module" src="./js/host.js?v=20261227-real-audio-v25"></script>
+  <script type="module" src="./js/host.js?v=20261227-v26"></script>
   <script defer src="./js/host-v9.js?v=20261224-qr-dashboard-v9"></script>
   <script defer src="./js/host-v17.js?v=20261226-horizontal-host-v17"></script>
   <script defer src="./js/host-v10.js?v=20261224-qr-theme-v10"></script>

@@ -3,6 +3,7 @@
  *
  * - Tab audio: permission-based display capture. Needs a captured audio track.
  * - Room mic: permission-based physical microphone, clearly labeled as ambient.
+ * - Visual (optional): explicitly labeled SIMULATED; no audio is sampled.
  * - No source / playback stopped / pause / YouTube muted: SILENCE (static bars).
  * - No audio recording, upload, storage, cross-origin iframe access, or sound relay.
  * - Minimal FFT 128, 12 bars, <= 20 updates per second, only in active TV modes.
@@ -49,6 +50,7 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
   const menu = root.querySelector('#tvMeterMenu');
   const tabBtn = root.querySelector('#tvMeterTabAudioBtn');
   const micBtn = root.querySelector('#tvMeterMicBtn');
+  const visualBtn = root.querySelector('#tvMeterVisualBtn');
   const status = root.querySelector('#tvMeterSourceStatus');
   const panel = root.querySelector('.tv-retro-status');
   let stream = null;
@@ -61,6 +63,7 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
   let lastFrame = 0;
   let pending = false;
   let pendingStatus = '';
+  let visualFrame = 0;
   const nowInTv = () => root.body?.classList.contains('tv-mode') && !root.hidden;
   const activeAudioTrack = () => stream?.getAudioTracks?.().some(track => track.readyState === 'live' && track.enabled);
   const safePlayer = () => { try { return getPlayer?.(); } catch { return null; } };
@@ -88,7 +91,7 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
     }
     if (panel) panel.dataset.realAudioStatus = sourceStatus;
     if (openBtn) {
-      const short = sourceStatus === 'live' ? 'LIVE' : sourceStatus === 'muted' ? 'SILENT' : sourceStatus === 'error' ? 'AUDIO !' : sourceType ? 'AUDIO' : 'AUDIO OFF';
+      const short = sourceType === 'visual' ? 'VISUAL' : sourceStatus === 'live' ? 'LIVE' : sourceStatus === 'muted' ? 'SILENT' : sourceStatus === 'error' ? 'AUDIO !' : sourceType ? 'AUDIO' : 'AUDIO OFF';
       if (openBtn.textContent !== short) openBtn.textContent = short;
       openBtn.dataset.state = sourceStatus;
     }
@@ -119,6 +122,12 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
       micBtn.disabled = pending || (!sourceType && !(navigator.mediaDevices?.getUserMedia));
       micBtn.title = 'Measures real room microphone audio, NOT direct YouTube audio. Permission required.';
     }
+    if (visualBtn) {
+      visualBtn.textContent = sourceType === 'visual' ? 'Stop Visual Equalizer' : 'Visual Equalizer · Simulated';
+      visualBtn.setAttribute('aria-pressed', String(sourceType === 'visual'));
+      visualBtn.disabled = pending;
+      visualBtn.title = 'Decorative movement only. Not a true audio measurement. Stops when YouTube is paused or muted.';
+    }
   }
 
   async function stop() {
@@ -143,11 +152,45 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
     if (!pending) setStatus(nowInTv() ? 'NO AUDIO SOURCE' : 'AUDIO OFF');
   }
 
+  function updateVisual(now) {
+    // SIMULATED graphics only. No attempt to infer the YouTube audio waveform.
+    // Keep the volume/mute checks truthful even in decorative mode.
+    if (!playing() || ytMuted()) {
+      zeroBars();
+      setStatus(ytMuted() ? 'VISUAL · YOUTUBE MUTED' : 'VISUAL · PAUSED / IDLE', 'visual');
+      tickTimer = setTimeout(frame, 320);
+      return;
+    }
+    visualFrame += 1;
+    const t = now * 0.001;
+    let peak = 0;
+    bars.forEach((bar, index) => {
+      const center = (bars.length - 1) / 2;
+      const ridge = 1 - Math.abs(index - center) / (center + .5);
+      const wave = (Math.sin(t * 4.2 + index * .74) + 1) * .21;
+      const flutter = (Math.sin(t * 8.7 - index * 1.18) + 1) * .10;
+      const level = Math.min(.98, .16 + ridge * .23 + wave + flutter);
+      peak = Math.max(peak, level);
+      bar.style.setProperty('--real-meter-level', level.toFixed(3));
+    });
+    const lit = Math.round(peak * leds.length);
+    leds.forEach((led, index) => {
+      const active = index < lit;
+      led.classList.toggle('is-active', active);
+      led.style.setProperty('--real-led-alpha', active ? '.82' : '.12');
+    });
+    setStatus('VISUAL ONLY · SIMULATED', 'visual');
+    // ~12 fps is enough for decorative motion on inexpensive Smart TVs.
+    tickTimer = setTimeout(frame, 80);
+  }
+
   function frame() {
     tickTimer = 0;
     const now = performance.now();
-    // This loop exists only while a real source is connected and TV is visible.
-    if (!analyser || !stream || !nowInTv()) { zeroBars(); return; }
+    if (!nowInTv()) { zeroBars(); return; }
+    if (sourceType === 'visual') { updateVisual(now); return; }
+    // Real audio mode: only run while a permitted capture stream exists.
+    if (!analyser || !stream) { zeroBars(); return; }
     if (now - lastFrame < MIN_INTERVAL_MS) {
       tickTimer = setTimeout(frame, Math.max(8, MIN_INTERVAL_MS - (now - lastFrame)));
       return;
@@ -218,12 +261,28 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
       setStatus(sourceType ? 'AUDIO STANDBY' : 'AUDIO OFF');
       return;
     }
+    if (sourceType === 'visual') {
+      if (!tickTimer) tickTimer = setTimeout(frame, 0);
+      return;
+    }
     if (!stream || !analyser) {
       zeroBars();
       setStatus(pendingStatus || 'NO AUDIO SOURCE', pendingStatus ? 'error' : 'idle');
       return;
     }
     if (!tickTimer) tickTimer = setTimeout(frame, 0);
+  }
+
+  async function chooseVisual() {
+    if (pending) return;
+    const wasVisual = sourceType === 'visual';
+    await stop();
+    if (wasVisual) { sync(); return; }
+    sourceType = 'visual';
+    visualFrame = 0;
+    setStatus('VISUAL ONLY · SIMULATED', 'visual');
+    updateButtons();
+    sync();
   }
 
   async function connect(kind) {
@@ -294,6 +353,7 @@ export function initRealAudioMeter({ getPlayer, isPlaying, root = document } = {
   window.addEventListener('resize', hideMenu);
   tabBtn?.addEventListener('click', () => { void connect('tab'); });
   micBtn?.addEventListener('click', () => { void connect('mic'); });
+  visualBtn?.addEventListener('click', () => { void chooseVisual(); });
   root.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => { void stop(); });
   zeroBars();

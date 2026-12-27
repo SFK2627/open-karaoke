@@ -1,5 +1,6 @@
 import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v24-2-v21-newfive";
-import { initRealAudioMeter } from "./audio-meter-v25.js?v=20261227-real-audio-v25";
+import { initRealAudioMeter } from "./audio-meter-v25.js?v=20261227-visual-source-v26";
+import { initFullModeProgress } from "./full-mode-progress-v26.js?v=20261227-v26";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
@@ -141,6 +142,7 @@ let playerReady = false;
 let loadedVideoId = null;
 let advancing = false;
 let realAudioMeter = null;
+let fullModeProgress = null;
 let suppressPlayerEventsUntil = 0;
 let hostDisconnectAction = null;
 let unsubscribeGuests = null;
@@ -1236,6 +1238,7 @@ function renderPlaybackState(state) {
   playerCard?.setAttribute("data-playback", normalized);
   tvRetroBar?.setAttribute("data-playback", normalized);
   realAudioMeter?.sync();
+  fullModeProgress?.sync();
 }
 
 function safePlayerNumber(methodName, fallback = 0) {
@@ -1323,6 +1326,7 @@ function renderCurrentSong(song) {
     cancelScoringOutro();
   }
   currentSong = song || null;
+  fullModeProgress?.sync();
   renderIdleReservationScreen();
   showPlayerError("");
   renderTvQueueStrip();
@@ -1985,6 +1989,7 @@ function setFullModeEnabled(enabled) {
   // Separate, opt-in mode. The original TV Mode layout stays untouched.
   document.body.classList.toggle("tv-full-mode", active);
   realAudioMeter?.sync();
+  fullModeProgress?.sync();
   if (tvFullToggleBtn) {
     tvFullToggleBtn.setAttribute("aria-pressed", String(active));
     tvFullToggleBtn.title = active ? "Return to standard TV Mode (V)" : "Switch to full video (V)";
@@ -2011,6 +2016,7 @@ function setFullModeEnabled(enabled) {
 async function enterTvMode({ full = false } = {}) {
   document.body.classList.add("tv-mode");
   realAudioMeter?.sync();
+  fullModeProgress?.sync();
   setFullModeEnabled(full);
   updateHostTvButton(true);
   scheduleTvMarqueeRefresh();
@@ -2032,6 +2038,7 @@ async function exitTvMode() {
   setQrOverlay(false);
   setFullModeEnabled(false);
   document.body.classList.remove("tv-mode");
+  fullModeProgress?.sync();
   void realAudioMeter?.stop();
   realAudioMeter?.sync();
   document.body.removeAttribute("tabindex");
@@ -2585,6 +2592,10 @@ renderScoringToggle();
 realAudioMeter = initRealAudioMeter({
   getPlayer: () => player,
   isPlaying: () => Boolean(currentSong && currentSong.playbackState === "playing")
+});
+fullModeProgress = initFullModeProgress({
+  getPlayer: () => player,
+  getSong: () => currentSong
 });
 
 init();
