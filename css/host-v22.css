@@ -123,3 +123,29 @@ body.host-page.tv-mode.tv-full-mode .tv-floating-reaction .tv-reaction-sender,
 body.host-page.tv-mode.tv-full-mode .tv-shoutout-card .tv-shoutout-sender {
   background: rgba(0, 0, 0, .9) !important;
 }
+
+/* V24: Keep original PNG colors untouched in Full Video Mode.
+   This rule changes only reaction presentation, never the selected-theme
+   shoutout typography / graphics, or any artwork asset itself. */
+body.host-page.tv-mode.tv-full-mode .tv-floating-reaction .ok-r16-artwork {
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+  image-rendering: auto !important;
+  animation-timing-function: ease-in-out !important;
+}
+body.host-page.tv-mode.tv-full-mode .tv-floating-reaction .ok-r16-impact,
+body.host-page.tv-mode.tv-full-mode .tv-floating-reaction .ok-r16-note {
+  display: none !important;
+}
+/* Prevent active TV-theme timing overrides from modifying Full Mode reactions. */
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-clap .ok-r16-artwork {animation-duration: .6s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-heart .ok-r16-artwork {animation-duration: .9s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-fire .ok-r16-artwork {animation-duration: .88s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-mic .ok-r16-artwork {animation-duration: .95s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-laugh .ok-r16-artwork {animation-duration: .7s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-starstruck .ok-r16-artwork {animation-duration: 1s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-handsup .ok-r16-artwork {animation-duration: .78s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-celebrate .ok-r16-artwork {animation-duration: .88s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-dance .ok-r16-artwork {animation-duration: .74s !important;}
+body.host-page.tv-mode.tv-full-mode .ok-r16-animated.ok-r16-perfect .ok-r16-artwork {animation-duration: .96s !important;}

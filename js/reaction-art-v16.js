@@ -1,6 +1,6 @@
 /* Open Karaoke V16: theme-specific, completely borderless floating reactions.
  * The original emoji values remain the Firebase wire protocol.
- * Five existing reactions keep their original artwork paths; the new five use the already-bundled theme variants.
+ * TV Mode uses the exact previously bundled theme artwork. Full Mode uses the original full-color PNG images.
  * No badges, circular backing plates, outlines around buttons, or network APIs.
  */
 const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh','🤩':'starstruck','🙌':'handsup','🎉':'celebrate','💃':'dance','💯':'perfect'});
@@ -15,12 +15,17 @@ export function currentReactionTheme() {
   const theme = document.body?.dataset?.tvTheme;
   return THEMES.has(theme) ? theme : 'classic';
 }
-function artworkSrc(kind, theme) { return `${NEW_FIVE.has(kind) ? ROOT_NEW_FIVE : ROOT}${theme}-${kind}.webp`; }
+function artworkSrc(kind, theme) {
+  // 'original' is a display mode, not a TV theme. All ten PNGs were
+  // bundled in the user's uploaded source ZIP; never recolor or recreate.
+  if (theme === 'original') return `${FALLBACK}${kind}.png`;
+  return `${NEW_FIVE.has(kind) ? ROOT_NEW_FIVE : ROOT}${theme}-${kind}.webp`;
+}
 
 export function makeReactionGlyph(emoji, options={}) {
   const kind = reactionKind(emoji);
   if (!kind) return null;
-  const theme = THEMES.has(options.theme) ? options.theme : currentReactionTheme();
+  const theme = options.theme === 'original' ? 'original' : (THEMES.has(options.theme) ? options.theme : currentReactionTheme());
   const glyph = document.createElement('span');
   glyph.className = `ok-reaction-glyph ok-r16-glyph ok-r16-${kind}${options.animated === false ? '' : ' ok-r16-animated'}`;
   glyph.dataset.reactionKind = kind;
@@ -36,7 +41,7 @@ export function makeReactionGlyph(emoji, options={}) {
   img.dataset.reactionKind = kind;
   img.dataset.r16Theme = theme;
   img.addEventListener('error', () => {
-    if (!img.dataset.fallbackUsed) {
+    if (!img.dataset.fallbackUsed && theme !== 'original') {
       img.dataset.fallbackUsed = '1';
       img.src = `${FALLBACK}${kind}.png`;
     }
@@ -78,7 +83,7 @@ export function syncReactionButtonTheme(root=document) {
 let warmedTheme = '';
 let warmingImages = [];
 export function warmReactionArt(theme = currentReactionTheme()) {
-  const selected=THEMES.has(theme) ? theme : 'classic';
+  const selected=theme === 'original' ? 'original' : (THEMES.has(theme) ? theme : 'classic');
   if (selected === warmedTheme) return;
   warmedTheme=selected;
   warmingImages=Object.values(KINDS).map(kind => {

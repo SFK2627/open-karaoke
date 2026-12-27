@@ -1,4 +1,4 @@
-import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-newfive-repair-v23";
+import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v24-untouched-original-art";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
@@ -123,7 +123,7 @@ const tvScoreRating = document.querySelector("#tvScoreRating");
 const tvScoreSinger = document.querySelector("#tvScoreSinger");
 const tvEqBars = Array.from(document.querySelectorAll(".tv-eq-bar"));
 const tvLedDots = Array.from(document.querySelectorAll(".tv-led-dot"));
-const DEFAULT_FULL_MODE_REACTION_THEME = "classic";
+const DEFAULT_FULL_MODE_REACTION_THEME = "original";
 
 let db;
 let user;
@@ -645,7 +645,7 @@ function applyTvTheme(theme) {
   const changed = normalized !== activeTvTheme;
   activeTvTheme = normalized;
   document.body.dataset.tvTheme = normalized;
-  warmReactionArt(normalized);
+  warmReactionArt(hostReactionTheme());
   if (tvThemeSelect && tvThemeSelect.value !== normalized) tvThemeSelect.value = normalized;
   if (tvThemeQuickSelect && tvThemeQuickSelect.value !== normalized) tvThemeQuickSelect.value = normalized;
   localStorage.setItem("openKaraokeTvTheme", normalized);
