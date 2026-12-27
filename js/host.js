@@ -1,6 +1,6 @@
 import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v24-2-v21-newfive";
 import { initRealAudioMeter } from "./audio-meter-v25.js?v=20261227-visual-source-v26";
-import { initFullModeProgress } from "./full-mode-progress-v26.js?v=20261227-v26";
+import { initFullModeProgress } from "./full-mode-progress-v26.js?v=20261227-v26-1-no-time";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {

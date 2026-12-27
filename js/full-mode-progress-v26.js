@@ -26,12 +26,10 @@ export function initFullModeProgress({ getPlayer, getSong, root = document } = {
   const area = root.querySelector('#fullModeProgress');
   const fill = root.querySelector('#fullModeProgressFill');
   const handle = root.querySelector('#fullModeProgressHandle');
-  const remainingLabel = root.querySelector('#fullModeProgressRemaining');
-  if (!body || !area || !fill || !handle || !remainingLabel) return { sync() {}, stop() {} };
+  if (!body || !area || !fill || !handle) return { sync() {}, stop() {} };
   let timer = 0;
   let lastSongId = '';
   let lastPercent = NaN;
-  let lastRemainingText = '';
 
   const active = () => body.classList.contains('tv-mode') && body.classList.contains('tv-full-mode') && !root.hidden;
   const safeCall = (player, name) => {
@@ -39,10 +37,8 @@ export function initFullModeProgress({ getPlayer, getSong, root = document } = {
   };
   function reset() {
     lastPercent = NaN;
-    lastRemainingText = '';
     fill.style.width = '0%';
     handle.style.left = '0%';
-    remainingLabel.textContent = '—';
     area.setAttribute('aria-valuenow', '0');
     area.setAttribute('aria-valuetext', 'Waiting for video duration');
   }
@@ -79,17 +75,12 @@ export function initFullModeProgress({ getPlayer, getSong, root = document } = {
       handle.style.left = percentage;
       lastPercent = pct;
     }
-    const remainingText = progress.known ? `−${formatPlaybackTime(progress.remaining)}` : '—';
-    if (remainingText !== lastRemainingText) {
-      remainingLabel.textContent = remainingText;
-      lastRemainingText = remainingText;
-    }
     area.setAttribute('aria-valuenow', String(Math.round(pct)));
     area.setAttribute('aria-valuetext', progress.known
-      ? `${formatPlaybackTime(progress.elapsed)} elapsed, ${formatPlaybackTime(progress.remaining)} remaining`
+      ? `${formatPlaybackTime(progress.elapsed)} elapsed of ${formatPlaybackTime(progress.elapsed + progress.remaining)} total`
       : 'Video duration unavailable');
     area.title = progress.known
-      ? `${formatPlaybackTime(progress.elapsed)} / ${formatPlaybackTime(progress.elapsed + progress.remaining)} • ${formatPlaybackTime(progress.remaining)} remaining`
+      ? `${formatPlaybackTime(progress.elapsed)} / ${formatPlaybackTime(progress.elapsed + progress.remaining)}`
       : 'Waiting for YouTube video duration';
     const state = safeCall(player, 'getPlayerState');
     const playing = state === 1 || (!Number.isFinite(state) && song?.playbackState === 'playing');
