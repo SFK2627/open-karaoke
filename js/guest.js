@@ -1,4 +1,4 @@
-import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261227-v21-distinct-ten";
+import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261227-newfive-repair-v23";
 import { SHOUTOUTS, getShoutout, mountShoutoutChoices } from "./shoutouts-v18.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {

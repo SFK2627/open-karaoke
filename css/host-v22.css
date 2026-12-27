@@ -1,22 +1,8 @@
-/* Open Karaoke V22
-   - TV mode keeps theme-specific reaction / shoutout styling
-   - Full mode forces a clean default cheer look regardless of theme
-   - Idle reservation QR is larger in TV and Full mode only
-   - The LEVEL meter is wider and driven live by JS for smoother movement
-*/
-
-/* Full mode: keep cheers readable and consistent, regardless of selected theme. */
-body.host-page.tv-mode.tv-full-mode {
-  --cheer-ink: #FFE7A0;
-  --cheer-a: #F38B2D;
-  --cheer-b: #FFE8AA;
-  --cheer-edge: #29150E;
-  --cheer-symbol: "✦";
-  --cheer-font: Impact, Arial Black, sans-serif;
-  --cheer-angle: -2deg;
-  --cheer-letter: .035em;
-  --cheer-weight: 900;
-}
+/* Open Karaoke V23 hotfix (based on the user's uploaded V22 build).
+   - The 10 built-in Shoutouts share the *selected* TV theme in both TV and Full Mode.
+   - Do not force Classic cheer variables in Full Mode.
+   - The idle QR, mini TV QR, LEVEL meter and reaction images remain unchanged.
+ */
 
 /* Bigger idle QR only when there is no active song yet.
    The right-side mini TV QR remains untouched. */

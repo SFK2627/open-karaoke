@@ -1,4 +1,4 @@
-import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-tvfull-default-wave-v22";
+import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-newfive-repair-v23";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
@@ -851,7 +851,7 @@ function startTvReactiveMeter() {
 function showTvReaction(reaction) {
   if (!tvReactionLayer || !document.body.classList.contains("tv-mode")) return;
   const emoji = String(reaction?.emoji || "");
-  if (!["👏", "❤️", "🔥", "🎤", "😂"].includes(emoji)) return;
+  if (!["👏", "❤️", "🔥", "🎤", "😂", "🤩", "🙌", "🎉", "💃", "💯"].includes(emoji)) return;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // One RTDB event becomes 5-7 animated emojis on the host, never extra writes.
   // Batch insertion into one DOM operation, one cleanup timer per burst.

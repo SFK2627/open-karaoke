@@ -1,11 +1,13 @@
 /* Open Karaoke V16: theme-specific, completely borderless floating reactions.
  * The original emoji values remain the Firebase wire protocol.
- * Each of the 29 TV themes selects 5 locally bundled transparent V18 artworks.
+ * Five existing reactions keep their original artwork paths; the new five use the already-bundled theme variants.
  * No badges, circular backing plates, outlines around buttons, or network APIs.
  */
-const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh'});
+const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh','🤩':'starstruck','🙌':'handsup','🎉':'celebrate','💃':'dance','💯':'perfect'});
 const THEMES = new Set('classic neon studio disco ocean christmas spider gold pink minimal maximal futuristic vector collage retro cyberpunk popart glass clay pixel editorial y2k swiss surreal bohemian victorian graffiti aurora handwritten'.split(' '));
 const ROOT = new URL('../assets/reactions/v18-themes/', import.meta.url).href;
+const ROOT_NEW_FIVE = new URL('../assets/reactions/v21-distinct/', import.meta.url).href;
+const NEW_FIVE = new Set(['starstruck', 'handsup', 'celebrate', 'dance', 'perfect']);
 const FALLBACK = new URL('../assets/reactions/', import.meta.url).href;
 
 export function reactionKind(emoji) { return KINDS[emoji] || null; }
@@ -13,7 +15,7 @@ export function currentReactionTheme() {
   const theme = document.body?.dataset?.tvTheme;
   return THEMES.has(theme) ? theme : 'classic';
 }
-function artworkSrc(kind, theme) { return `${ROOT}${theme}-${kind}.webp`; }
+function artworkSrc(kind, theme) { return `${NEW_FIVE.has(kind) ? ROOT_NEW_FIVE : ROOT}${theme}-${kind}.webp`; }
 
 export function makeReactionGlyph(emoji, options={}) {
   const kind = reactionKind(emoji);
@@ -71,7 +73,7 @@ export function syncReactionButtonTheme(root=document) {
   });
 }
 
-// Pre-warm only the active theme, not 145 assets on low-memory TVs.
+// Pre-warm only the active theme, not all 290 assets on low-memory TVs.
 // No extra Firebase or external network traffic. URL cache shares with particles.
 let warmedTheme = '';
 let warmingImages = [];
