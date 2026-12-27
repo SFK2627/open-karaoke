@@ -1,12 +1,11 @@
-/* Open Karaoke V21 New-5 Patch: only the five new reactions use the newer
- * clearly distinct theme-specific artwork. The original five still use the
- * existing V16 themed artwork. Borderless, transparent, and locally bundled.
+/* Open Karaoke V16: theme-specific, completely borderless floating reactions.
+ * The original emoji values remain the Firebase wire protocol.
+ * Each of the 29 TV themes selects 5 locally bundled transparent V18 artworks.
+ * No badges, circular backing plates, outlines around buttons, or network APIs.
  */
-const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh','🤩':'starstruck','🙌':'handsup','🎉':'celebrate','💃':'dance','💯':'perfect'});
+const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh'});
 const THEMES = new Set('classic neon studio disco ocean christmas spider gold pink minimal maximal futuristic vector collage retro cyberpunk popart glass clay pixel editorial y2k swiss surreal bohemian victorian graffiti aurora handwritten'.split(' '));
-const ROOT_BASE = new URL('../assets/reactions/v16-themes/', import.meta.url).href;
-const ROOT_NEW5 = new URL('../assets/reactions/v21-new-five/', import.meta.url).href;
-const ACCURATE_FIVE = new Set(['starstruck','handsup','celebrate','dance','perfect']);
+const ROOT = new URL('../assets/reactions/v18-themes/', import.meta.url).href;
 const FALLBACK = new URL('../assets/reactions/', import.meta.url).href;
 
 export function reactionKind(emoji) { return KINDS[emoji] || null; }
@@ -14,12 +13,12 @@ export function currentReactionTheme() {
   const theme = document.body?.dataset?.tvTheme;
   return THEMES.has(theme) ? theme : 'classic';
 }
-function artworkSrc(kind, theme) { return `${ACCURATE_FIVE.has(kind) ? ROOT_NEW5 : ROOT_BASE}${theme}-${kind}.webp`; }
+function artworkSrc(kind, theme) { return `${ROOT}${theme}-${kind}.webp`; }
 
 export function makeReactionGlyph(emoji, options={}) {
   const kind = reactionKind(emoji);
   if (!kind) return null;
-  const theme = currentReactionTheme();
+  const theme = THEMES.has(options.theme) ? options.theme : currentReactionTheme();
   const glyph = document.createElement('span');
   glyph.className = `ok-reaction-glyph ok-r16-glyph ok-r16-${kind}${options.animated === false ? '' : ' ok-r16-animated'}`;
   glyph.dataset.reactionKind = kind;
@@ -71,6 +70,9 @@ export function syncReactionButtonTheme(root=document) {
     img.src = artworkSrc(kind,theme);
   });
 }
+
+// Pre-warm only the active theme, not 145 assets on low-memory TVs.
+// No extra Firebase or external network traffic. URL cache shares with particles.
 let warmedTheme = '';
 let warmingImages = [];
 export function warmReactionArt(theme = currentReactionTheme()) {

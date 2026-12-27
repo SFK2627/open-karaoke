@@ -1,0 +1,139 @@
+/* Open Karaoke V22
+   - TV mode keeps theme-specific reaction / shoutout styling
+   - Full mode forces a clean default cheer look regardless of theme
+   - Idle reservation QR is larger in TV and Full mode only
+   - The LEVEL meter is wider and driven live by JS for smoother movement
+*/
+
+/* Full mode: keep cheers readable and consistent, regardless of selected theme. */
+body.host-page.tv-mode.tv-full-mode {
+  --cheer-ink: #FFE7A0;
+  --cheer-a: #F38B2D;
+  --cheer-b: #FFE8AA;
+  --cheer-edge: #29150E;
+  --cheer-symbol: "✦";
+  --cheer-font: Impact, Arial Black, sans-serif;
+  --cheer-angle: -2deg;
+  --cheer-letter: .035em;
+  --cheer-weight: 900;
+}
+
+/* Bigger idle QR only when there is no active song yet.
+   The right-side mini TV QR remains untouched. */
+body.host-page.tv-mode #sessionPanel .player-empty.is-reservation-idle {
+  padding: clamp(14px, 2vh, 26px) !important;
+}
+body.host-page.tv-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-qr {
+  width: min(100%, 920px) !important;
+  gap: clamp(10px, 1.8vh, 20px) !important;
+}
+body.host-page.tv-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-heading {
+  font-size: clamp(1.85rem, 5.2vmin, 4.05rem) !important;
+  letter-spacing: .08em !important;
+}
+body.host-page.tv-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-help {
+  font-size: clamp(.86rem, 1.95vmin, 1.28rem) !important;
+}
+body.host-page.tv-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-room {
+  font-size: clamp(.86rem, 1.8vmin, 1.2rem) !important;
+  letter-spacing: .18em !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .player-empty.is-reservation-idle .player-idle-code-frame {
+  width: clamp(250px, min(42vh, 34vw), 380px) !important;
+  padding: clamp(14px, 1.85vmin, 20px) !important;
+}
+body.host-page.tv-mode.tv-full-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-code-frame {
+  width: clamp(290px, min(58vh, 44vw), 470px) !important;
+  padding: clamp(16px, 2.1vmin, 24px) !important;
+  box-shadow:
+    0 0 0 8px rgba(255, 207, 113, .12),
+    0 16px 48px rgba(0, 0, 0, .48),
+    0 0 56px rgba(255, 196, 81, .18) !important;
+}
+@media (max-height: 620px), (max-width: 740px) {
+  body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .player-empty.is-reservation-idle .player-idle-code-frame {
+    width: clamp(170px, min(34vh, 31vw), 250px) !important;
+  }
+  body.host-page.tv-mode.tv-full-mode #sessionPanel .player-empty.is-reservation-idle .player-idle-code-frame {
+    width: clamp(200px, min(40vh, 38vw), 295px) !important;
+  }
+}
+
+/* Wider, more prominent meter / wave area. */
+body.host-page #sessionPanel .tv-retro-status {
+  gap: clamp(7px, 1vh, 12px) !important;
+  padding: clamp(9px, 1.4vh, 16px) clamp(12px, 1.55vw, 20px) !important;
+}
+body.host-page.tv-mode #sessionPanel .tv-retro-status {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+body.host-page #sessionPanel .tv-retro-meter-head,
+body.host-page #sessionPanel .tv-retro-state-line,
+body.host-page #sessionPanel .tv-led-meter,
+body.host-page #sessionPanel .tv-equalizer {
+  width: 100% !important;
+  max-width: none !important;
+}
+body.host-page #sessionPanel .tv-equalizer {
+  min-height: clamp(30px, 4.5vh, 52px) !important;
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  align-items: end !important;
+  gap: clamp(3px, .55vw, 7px) !important;
+  padding: clamp(3px, .45vh, 6px) clamp(4px, .35vw, 6px) 0 !important;
+}
+body.host-page.tv-mode.tv-full-mode #sessionPanel .tv-equalizer {
+  min-height: clamp(40px, 5.4vh, 64px) !important;
+}
+body.host-page #sessionPanel .tv-eq-bar {
+  --eq-scale: .24;
+  --eq-glow: .45;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 8px !important;
+  display: block !important;
+  align-self: end !important;
+  justify-self: stretch !important;
+  border-radius: 999px 999px 4px 4px !important;
+  background: linear-gradient(180deg, #ff7b54 0%, #ffc76b 42%, #57e7b8 100%) !important;
+  box-shadow:
+    0 0 calc(5px + (var(--eq-glow) * 7px)) rgba(255, 178, 84, .42),
+    0 1px 3px rgba(0, 0, 0, .35) !important;
+  transform-origin: center bottom !important;
+  transform: scaleY(var(--eq-scale)) !important;
+  opacity: calc(.45 + (var(--eq-scale) * .55)) !important;
+  transition: transform 90ms linear, opacity 120ms linear, box-shadow 120ms linear !important;
+}
+body.host-page #sessionPanel .tv-led-meter {
+  display: grid !important;
+  grid-template-columns: repeat(17, minmax(0, 1fr)) !important;
+  gap: clamp(3px, .32vw, 6px) !important;
+  align-items: center !important;
+}
+body.host-page #sessionPanel .tv-led-dot {
+  --led-alpha: .18;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: clamp(7px, 1.1vh, 11px) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(255, 236, 180, .96), rgba(255, 153, 90, .92)) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45) !important;
+  opacity: var(--led-alpha) !important;
+  transition: opacity 110ms linear, filter 110ms linear !important;
+}
+body.host-page #sessionPanel .tv-led-dot.is-active {
+  filter: drop-shadow(0 0 8px rgba(255, 186, 88, .42));
+}
+body.host-page.tv-mode #sessionPanel .tv-retro-state-line {
+  padding-top: 2px !important;
+}
+body.host-page.tv-mode.tv-full-mode #sessionPanel .tv-retro-status {
+  padding-inline: clamp(14px, 1.9vw, 24px) !important;
+}
+
+/* Keep sender/readability in Full mode while using the default cheer style. */
+body.host-page.tv-mode.tv-full-mode .tv-floating-reaction .tv-reaction-sender,
+body.host-page.tv-mode.tv-full-mode .tv-shoutout-card .tv-shoutout-sender {
+  background: rgba(0, 0, 0, .9) !important;
+}
