@@ -1,4 +1,23 @@
-import { makeReactionGlyph, hydrateReactionButtons, syncReactionButtonTheme } from "./reaction-art-v16.js?v=20261227-newfive-repair-v23";
+import { makeReactionGlyph as makeSharedReactionGlyph } from "./reaction-art-v16.js?v=20261227-v24-guest-solid";
+
+// V24.1: Guest reactions always use the user's original full-color PNGs.
+// The Host still handles the selected TV theme and Full Mode independently.
+function makeReactionGlyph(emoji, options = {}) {
+  return makeSharedReactionGlyph(emoji, { ...options, theme: 'original' });
+}
+function hydrateReactionButtons(root = document) {
+  root.querySelectorAll('.guest-reaction-btn[data-reaction]').forEach(button => {
+    const glyph = makeReactionGlyph(button.dataset.reaction, { animated: false });
+    if (!glyph) return;
+    button.querySelector('.ok-reaction-glyph')?.remove();
+    button.querySelector('.ok-r15-fallback')?.remove();
+    button.prepend(glyph);
+  });
+}
+// Theme changes still update the surrounding Guest interface, but never
+// recolor or replace the reaction artwork.
+function syncReactionButtonTheme() {}
+
 import { SHOUTOUTS, getShoutout, mountShoutoutChoices } from "./shoutouts-v18.js";
 import { initPerformanceBudget, lowMemoryDevice } from "./performance-v11.js";
 import {

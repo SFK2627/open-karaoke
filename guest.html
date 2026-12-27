@@ -14,6 +14,17 @@
   <link rel="stylesheet" href="./css/cheers-v18.css?v=20261226-cheers-v18">
   <link rel="stylesheet" href="./css/float-onboarding-v16.css?v=20261226-r16-final">
   <link rel="stylesheet" href="./css/reactions-v19.css?v=20261227-v19-ten-reactions">
+  <!-- V24.1: Guest reaction artwork stays natural full-color on all 29 themes. -->
+  <style>
+    body.guest-page .ok-r16-artwork,
+    body.guest-page .guest-reaction-tap-bubble .ok-r16-artwork {
+      filter: none !important;
+      -webkit-filter: none !important;
+      mix-blend-mode: normal !important;
+      opacity: 1 !important;
+      image-rendering: auto !important;
+    }
+  </style>
 </head>
 <body class="guest-page">
   <header class="topbar compact-topbar">
@@ -310,6 +321,6 @@
     <button type="button" id="guestTurnAlertClose" aria-label="Dismiss alert">×</button>
   </div>
 
-  <script type="module" src="./js/guest.js?v=20261227-newfive-repair-v23"></script>
+  <script type="module" src="./js/guest.js?v=20261227-v24-1-guest-solid"></script>
 </body>
 </html>
