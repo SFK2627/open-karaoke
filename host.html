@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./css/reactions-v19.css?v=20261227-v19-ten-reactions">
   <link rel="stylesheet" href="./css/host-v17.css?v=20261226-horizontal-host-v17">
   <link rel="stylesheet" href="./css/host-v22.css?v=20261227-v24-natural-icons-only">
+  <link rel="stylesheet" href="./css/real-audio-meter-v25.css?v=20261227-real-audio-v25">
 </head>
 <body class="host-page">
   <!-- V8 lightweight, crisp SVG symbols shared by Host icon controls. -->
@@ -329,6 +330,7 @@
               <span class="tv-led-dot"></span>
               <span class="tv-led-dot"></span>
             </div>
+            <button type="button" class="tv-meter-source-open" id="tvMeterOpenBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvMeterMenu" title="Choose a real audio source for LEVEL">AUDIO</button>
             <div class="tv-retro-state-line">
               <span class="playback-chip tv-retro-chip" id="playbackState" data-state="idle">IDLE</span>
             </div>
@@ -487,12 +489,19 @@
     </div>
   </div>
 
+  <div class="tv-real-meter-controls" id="tvMeterMenu" role="dialog" aria-label="Actual audio meter source" hidden>
+    <strong class="tv-real-meter-popover-title">REAL AUDIO METER</strong>
+    <button type="button" id="tvMeterTabAudioBtn" title="Share this tab with audio to measure real YouTube sound">Connect Tab Audio</button>
+    <button type="button" id="tvMeterMicBtn" title="Use room microphone sound (ambient, not direct YouTube audio)">Use Room Mic</button>
+    <span class="tv-real-meter-source-status" id="tvMeterSourceStatus" role="status" aria-live="polite">NO AUDIO SOURCE</span>
+    <small>For real YouTube levels, share this tab with audio. Room Mic measures ambient sound. No simulated bars.</small>
+  </div>
   <div class="tv-theme-menu-v10" id="tvThemeMenuV10" role="listbox" tabindex="-1" aria-label="Choose TV Theme" hidden>
     <div class="tv-theme-menu-title" aria-hidden="true"><span>TV THEMES</span><span class="tv-theme-menu-count">29</span></div>
     <div class="tv-theme-menu-options" id="tvThemeMenuOptionsV10"></div>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script type="module" src="./js/host.js?v=20261227-v24-2-v21-newfive"></script>
+  <script type="module" src="./js/host.js?v=20261227-real-audio-v25"></script>
   <script defer src="./js/host-v9.js?v=20261224-qr-dashboard-v9"></script>
   <script defer src="./js/host-v17.js?v=20261226-horizontal-host-v17"></script>
   <script defer src="./js/host-v10.js?v=20261224-qr-theme-v10"></script>

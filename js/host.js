@@ -1,4 +1,5 @@
 import { makeReactionGlyph, reactionKind, warmReactionArt } from "./reaction-art-v16.js?v=20261227-v24-2-v21-newfive";
+import { initRealAudioMeter } from "./audio-meter-v25.js?v=20261227-real-audio-v25";
 import { getShoutout } from "./shoutouts-v18.js";
 import { initPerformanceBudget } from "./performance-v11.js";
 import {
@@ -121,8 +122,6 @@ const tvScoreOutro = document.querySelector("#tvScoreOutro");
 const tvScoreNumber = document.querySelector("#tvScoreNumber");
 const tvScoreRating = document.querySelector("#tvScoreRating");
 const tvScoreSinger = document.querySelector("#tvScoreSinger");
-const tvEqBars = Array.from(document.querySelectorAll(".tv-eq-bar"));
-const tvLedDots = Array.from(document.querySelectorAll(".tv-led-dot"));
 const DEFAULT_FULL_MODE_REACTION_THEME = "original";
 
 let db;
@@ -141,10 +140,7 @@ let player = null;
 let playerReady = false;
 let loadedVideoId = null;
 let advancing = false;
-let tvMeterAnimationFrame = 0;
-let tvMeterLastSampleAt = 0;
-let tvMeterEnergy = 0.16;
-let tvMeterPeak = 0.28;
+let realAudioMeter = null;
 let suppressPlayerEventsUntil = 0;
 let hostDisconnectAction = null;
 let unsubscribeGuests = null;
@@ -636,10 +632,6 @@ function hostReactionTheme() {
   return document.body.classList.contains("tv-full-mode") ? DEFAULT_FULL_MODE_REACTION_THEME : activeTvTheme;
 }
 
-function clampUnit(value, min = 0, max = 1) {
-  return Math.min(max, Math.max(min, value));
-}
-
 function applyTvTheme(theme) {
   const normalized = normalizeTvTheme(theme);
   const changed = normalized !== activeTvTheme;
@@ -772,81 +764,8 @@ function renderSingerPreview() {
   if (tvNextSingerPreview) tvNextSingerPreview.textContent = waiting[0]?.[1]?.singerName || "Waiting…";
 }
 
-function sampleTvMeterEnergy() {
-  const playbackState = String(currentSong?.playbackState || playbackStateEl?.dataset?.state || "idle").toLowerCase();
-  const hasSong = Boolean(currentSong);
-  const isPlaying = hasSong && playbackState === "playing";
-  const isPaused = hasSong && playbackState === "paused";
-  let trackTime = 0;
-  try {
-    if (playerReady && typeof player?.getCurrentTime === "function") {
-      const reported = Number(player.getCurrentTime());
-      trackTime = Number.isFinite(reported) ? reported : 0;
-    }
-  } catch {}
-  if (!trackTime) trackTime = performance.now() / 1000;
-
-  let target = 0.12;
-  if (isPlaying) {
-    const basePulse = (Math.sin(trackTime * 2.55) + 1) * 0.19;
-    const detailPulse = (Math.sin(trackTime * 6.8 + 1.4) + 1) * 0.11;
-    const fastPulse = (Math.sin(trackTime * 12.7 + 0.9) + 1) * 0.07;
-    target = 0.36 + basePulse + detailPulse + fastPulse;
-  } else if (isPaused) {
-    target = 0.14 + ((Math.sin(trackTime * 2.1) + 1) * 0.02);
-  } else if (hasSong) {
-    target = 0.18 + ((Math.sin(trackTime * 2.8) + 1) * 0.03);
-  }
-
-  if (document.hidden) target *= 0.88;
-  tvMeterEnergy += (target - tvMeterEnergy) * 0.22;
-  tvMeterEnergy = clampUnit(tvMeterEnergy, 0.06, 0.98);
-  tvMeterPeak = Math.max(tvMeterEnergy, tvMeterPeak * (isPlaying ? 0.92 : 0.87));
-  return { energy: tvMeterEnergy, peak: clampUnit(tvMeterPeak, 0.12, 1), isPlaying };
-}
-
-function renderTvReactiveMeter(now = performance.now()) {
-  if (!tvEqBars.length && !tvLedDots.length) return;
-  if (now - tvMeterLastSampleAt < 55) {
-    tvMeterAnimationFrame = window.requestAnimationFrame(renderTvReactiveMeter);
-    return;
-  }
-  tvMeterLastSampleAt = now;
-  const { energy, peak, isPlaying } = sampleTvMeterEnergy();
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const trackTime = (() => {
-    try {
-      if (playerReady && typeof player?.getCurrentTime === "function") {
-        const reported = Number(player.getCurrentTime());
-        if (Number.isFinite(reported) && reported > 0) return reported;
-      }
-    } catch {}
-    return now / 1000;
-  })();
-  const center = Math.max(1, (tvEqBars.length - 1) / 2);
-  tvEqBars.forEach((bar, index) => {
-    const ridge = 1 - Math.min(1, Math.abs(index - center) / (center || 1));
-    const wave = (Math.sin(trackTime * 4.25 + index * 0.68) + 1) * 0.17;
-    const flutter = (Math.sin(trackTime * 10.8 + index * 1.37) + 1) * (reducedMotion ? 0.03 : 0.07);
-    const motionFloor = isPlaying ? 0.17 : 0.08;
-    const value = clampUnit((energy * (0.38 + ridge * 0.95)) + wave + flutter + motionFloor, 0.08, 1);
-    bar.style.setProperty("--eq-scale", value.toFixed(3));
-    bar.style.setProperty("--eq-glow", (0.28 + value * 0.72).toFixed(3));
-  });
-  const activeDots = Math.max(2, Math.round(peak * tvLedDots.length));
-  tvLedDots.forEach((dot, index) => {
-    const active = index < activeDots;
-    dot.classList.toggle("is-active", active);
-    dot.style.setProperty("--led-alpha", active ? (0.42 + ((index + 1) / tvLedDots.length) * 0.58).toFixed(3) : "0.18");
-  });
-  playerCard?.style.setProperty("--tv-meter-energy", energy.toFixed(3));
-  tvMeterAnimationFrame = window.requestAnimationFrame(renderTvReactiveMeter);
-}
-
-function startTvReactiveMeter() {
-  if (tvMeterAnimationFrame) return;
-  tvMeterAnimationFrame = window.requestAnimationFrame(renderTvReactiveMeter);
-}
+// V25: the audio meter receives only actual, permission-granted audio input.
+// The V22/V24 clock-driven synthetic equalizer has been removed entirely.
 
 function showTvReaction(reaction) {
   if (!tvReactionLayer || !document.body.classList.contains("tv-mode")) return;
@@ -1316,6 +1235,7 @@ function renderPlaybackState(state) {
   playbackStateEl.textContent = normalized.toUpperCase();
   playerCard?.setAttribute("data-playback", normalized);
   tvRetroBar?.setAttribute("data-playback", normalized);
+  realAudioMeter?.sync();
 }
 
 function safePlayerNumber(methodName, fallback = 0) {
@@ -2064,6 +1984,7 @@ function setFullModeEnabled(enabled) {
   const active = Boolean(enabled);
   // Separate, opt-in mode. The original TV Mode layout stays untouched.
   document.body.classList.toggle("tv-full-mode", active);
+  realAudioMeter?.sync();
   if (tvFullToggleBtn) {
     tvFullToggleBtn.setAttribute("aria-pressed", String(active));
     tvFullToggleBtn.title = active ? "Return to standard TV Mode (V)" : "Switch to full video (V)";
@@ -2089,6 +2010,7 @@ function setFullModeEnabled(enabled) {
 
 async function enterTvMode({ full = false } = {}) {
   document.body.classList.add("tv-mode");
+  realAudioMeter?.sync();
   setFullModeEnabled(full);
   updateHostTvButton(true);
   scheduleTvMarqueeRefresh();
@@ -2110,6 +2032,8 @@ async function exitTvMode() {
   setQrOverlay(false);
   setFullModeEnabled(false);
   document.body.classList.remove("tv-mode");
+  void realAudioMeter?.stop();
+  realAudioMeter?.sync();
   document.body.removeAttribute("tabindex");
   scheduleTvMarqueeRefresh();
   updateHostTvButton(false);
@@ -2658,6 +2582,9 @@ setAmbilightPalette(DEFAULT_AMBILIGHT_COLORS, "idle");
 
 applyTvTheme(savedTvTheme());
 renderScoringToggle();
-startTvReactiveMeter();
+realAudioMeter = initRealAudioMeter({
+  getPlayer: () => player,
+  isPlaying: () => Boolean(currentSong && currentSong.playbackState === "playing")
+});
 
 init();
