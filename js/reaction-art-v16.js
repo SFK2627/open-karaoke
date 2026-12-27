@@ -1,6 +1,6 @@
-/* Open Karaoke V21 New-5 Patch: only the five new reactions use the newer
- * clearly distinct theme-specific artwork. The original five still use the
- * existing V16 themed artwork. Borderless, transparent, and locally bundled.
+/* Open Karaoke V22.2: 10 distinct themed TV reactions and 10 natural-color Full Mode reactions.
+ * No Firebase format changes; original five and new five retain their existing TV theme assets.
+ * Images are locally bundled and predecoded for the active presentation mode only.
  */
 const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh','🤩':'starstruck','🙌':'handsup','🎉':'celebrate','💃':'dance','💯':'perfect'});
 const THEMES = new Set('classic neon studio disco ocean christmas spider gold pink minimal maximal futuristic vector collage retro cyberpunk popart glass clay pixel editorial y2k swiss surreal bohemian victorian graffiti aurora handwritten'.split(' '));
@@ -14,12 +14,16 @@ export function currentReactionTheme() {
   const theme = document.body?.dataset?.tvTheme;
   return THEMES.has(theme) ? theme : 'classic';
 }
-function artworkSrc(kind, theme) { return `${ACCURATE_FIVE.has(kind) ? ROOT_NEW5 : ROOT_BASE}${theme}-${kind}.webp`; }
+function artworkSrc(kind, theme, natural = false) {
+  if (natural) return `${FALLBACK}${kind}.png`;
+  return `${ACCURATE_FIVE.has(kind) ? ROOT_NEW5 : ROOT_BASE}${theme}-${kind}.webp`;
+}
 
 export function makeReactionGlyph(emoji, options={}) {
   const kind = reactionKind(emoji);
   if (!kind) return null;
-  const theme = THEMES.has(options.theme) ? options.theme : currentReactionTheme();
+  const natural = options.natural === true;
+  const theme = natural ? 'natural' : (THEMES.has(options.theme) ? options.theme : currentReactionTheme());
   const glyph = document.createElement('span');
   glyph.className = `ok-reaction-glyph ok-r16-glyph ok-r16-${kind}${options.animated === false ? '' : ' ok-r16-animated'}`;
   glyph.dataset.reactionKind = kind;
@@ -27,15 +31,15 @@ export function makeReactionGlyph(emoji, options={}) {
   glyph.setAttribute('aria-hidden', 'true');
   const img = document.createElement('img');
   img.className = 'ok-r16-artwork';
-  img.src = artworkSrc(kind,theme);
+  img.src = artworkSrc(kind, theme, natural);
   img.alt = '';
   img.draggable = false;
-  img.decoding = 'async';
+  img.decoding = options.immediate ? 'sync' : 'async';
   img.loading = 'eager';
   img.dataset.reactionKind = kind;
   img.dataset.r16Theme = theme;
   img.addEventListener('error', () => {
-    if (!img.dataset.fallbackUsed) {
+    if (!img.dataset.fallbackUsed && !natural) {
       img.dataset.fallbackUsed = '1';
       img.src = `${FALLBACK}${kind}.png`;
     }
@@ -71,17 +75,20 @@ export function syncReactionButtonTheme(root=document) {
     img.src = artworkSrc(kind,theme);
   });
 }
-let warmedTheme = '';
-let warmingImages = [];
-export function warmReactionArt(theme = currentReactionTheme()) {
-  const selected=THEMES.has(theme) ? theme : 'classic';
-  if (selected === warmedTheme) return;
-  warmedTheme=selected;
-  warmingImages=Object.values(KINDS).map(kind => {
-    const image=new Image();
-    image.decoding='async';
-    image.src=artworkSrc(kind,selected);
-    image.decode?.().catch(() => {});
+// Keep only the active themed set plus natural-color set in memory.
+const warmingSets = { themed: { key: '', images: [] }, natural: { key: '', images: [] } };
+export function warmReactionArt(theme = currentReactionTheme(), options = {}) {
+  const natural = options.natural === true;
+  const selected = natural ? 'natural' : (THEMES.has(theme) ? theme : 'classic');
+  const bucket = natural ? warmingSets.natural : warmingSets.themed;
+  if (bucket.key === selected) return;
+  bucket.key = selected;
+  bucket.images = Object.values(KINDS).map(kind => {
+    const image = new Image();
+    image.decoding = 'sync';
+    image.loading = 'eager';
+    image.src = artworkSrc(kind, selected, natural);
+    if (typeof image.decode === 'function') image.decode().catch(() => {});
     return image;
   });
 }
