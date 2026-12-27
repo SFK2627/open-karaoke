@@ -6,7 +6,7 @@
 const KINDS = Object.freeze({'👏':'clap','❤️':'heart','🔥':'fire','🎤':'mic','😂':'laugh','🤩':'starstruck','🙌':'handsup','🎉':'celebrate','💃':'dance','💯':'perfect'});
 const THEMES = new Set('classic neon studio disco ocean christmas spider gold pink minimal maximal futuristic vector collage retro cyberpunk popart glass clay pixel editorial y2k swiss surreal bohemian victorian graffiti aurora handwritten'.split(' '));
 const ROOT = new URL('../assets/reactions/v18-themes/', import.meta.url).href;
-const ROOT_NEW_FIVE = new URL('../assets/reactions/v21-distinct/', import.meta.url).href;
+const ROOT_NEW_FIVE = new URL('../assets/reactions/v21-new-five/', import.meta.url).href;
 const NEW_FIVE = new Set(['starstruck', 'handsup', 'celebrate', 'dance', 'perfect']);
 const FALLBACK = new URL('../assets/reactions/', import.meta.url).href;
 
@@ -43,6 +43,7 @@ export function makeReactionGlyph(emoji, options={}) {
   img.addEventListener('error', () => {
     if (!img.dataset.fallbackUsed && theme !== 'original') {
       img.dataset.fallbackUsed = '1';
+      console.warn(`[Open Karaoke] Theme reaction artwork not found: ${img.src}. Check assets/reactions/v21-new-five/ and theme deployment.`);
       img.src = `${FALLBACK}${kind}.png`;
     }
   });
