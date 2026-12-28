@@ -1115,7 +1115,7 @@ function renderTvQueueStrip() {
       <img src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy">
       <span class="tv-queue-text">
         <strong><span class="tv-full-title-inner">${escapeHtml(item.title)}</span></strong>
-        <small>👤 ${escapeHtml(item.singerName)}</small>
+        <small class="tv-queue-singer"><svg class="tv-queue-person-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20v-1.5c0-3.3 3-5.2 6.5-5.2s6.5 1.9 6.5 5.2V20"/></svg><span class="tv-queue-singer-name">${escapeHtml(item.singerName)}</span></small>
       </span>
       <span class="tv-full-singer-badge" title="Reserved by ${escapeHtml(item.singerName)}" aria-label="Reserved by ${escapeHtml(item.singerName)}">🎤 ${escapeHtml(item.singerName)}</span>
     </div>

@@ -1,0 +1,72 @@
+/* Open Karaoke V26.6 — Reserver badge + queue person icon colors only. */
+/* This file deliberately does not set width, height, padding, top, gap, */
+/* typography, or playback styles of the existing Full/Standard TV bar. */
+body.host-page.tv-mode {
+  --reserver-badge-bg: #B7601D;
+  --reserver-badge-fg: #FFFFFF;
+  --reserver-person-ink: #FFBD6F;
+}
+body.host-page.tv-mode[data-tv-theme="classic"] { --reserver-badge-bg:#B55F1D; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#FFBD6F; }
+body.host-page.tv-mode[data-tv-theme="neon"] { --reserver-badge-bg:#714DD6; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#6AF4F7; }
+body.host-page.tv-mode[data-tv-theme="studio"] { --reserver-badge-bg:#DFB676; --reserver-badge-fg:#14202D; --reserver-person-ink:#855722; }
+body.host-page.tv-mode[data-tv-theme="disco"] { --reserver-badge-bg:#C73DA6; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#72FBFF; }
+body.host-page.tv-mode[data-tv-theme="ocean"] { --reserver-badge-bg:#2793A6; --reserver-badge-fg:#14202D; --reserver-person-ink:#74E6DB; }
+body.host-page.tv-mode[data-tv-theme="christmas"] { --reserver-badge-bg:#B93445; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#F8D77E; }
+body.host-page.tv-mode[data-tv-theme="spider"] { --reserver-badge-bg:#A93852; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#7CCBFF; }
+body.host-page.tv-mode[data-tv-theme="gold"] { --reserver-badge-bg:#E9C578; --reserver-badge-fg:#14202D; --reserver-person-ink:#E8C678; }
+body.host-page.tv-mode[data-tv-theme="pink"] { --reserver-badge-bg:#E5A0C6; --reserver-badge-fg:#14202D; --reserver-person-ink:#FFBEDB; }
+body.host-page.tv-mode[data-tv-theme="minimal"] { --reserver-badge-bg:#4D5B69; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#435166; }
+body.host-page.tv-mode[data-tv-theme="maximal"] { --reserver-badge-bg:#DE509F; --reserver-badge-fg:#14202D; --reserver-person-ink:#DDFA97; }
+body.host-page.tv-mode[data-tv-theme="futuristic"] { --reserver-badge-bg:#4CCDDD; --reserver-badge-fg:#14202D; --reserver-person-ink:#83EDFA; }
+body.host-page.tv-mode[data-tv-theme="vector"] { --reserver-badge-bg:#EB8878; --reserver-badge-fg:#14202D; --reserver-person-ink:#9E3549; }
+body.host-page.tv-mode[data-tv-theme="collage"] { --reserver-badge-bg:#B85958; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#93464F; }
+body.host-page.tv-mode[data-tv-theme="retro"] { --reserver-badge-bg:#BD7641; --reserver-badge-fg:#14202D; --reserver-person-ink:#F8D18A; }
+body.host-page.tv-mode[data-tv-theme="cyberpunk"] { --reserver-badge-bg:#E6EE57; --reserver-badge-fg:#14202D; --reserver-person-ink:#ECF867; }
+body.host-page.tv-mode[data-tv-theme="popart"] { --reserver-badge-bg:#DA3945; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#153E87; }
+body.host-page.tv-mode[data-tv-theme="glass"] { --reserver-badge-bg:#C8DFFC; --reserver-badge-fg:#14202D; --reserver-person-ink:#D2E9FF; }
+body.host-page.tv-mode[data-tv-theme="clay"] { --reserver-badge-bg:#D49A98; --reserver-badge-fg:#14202D; --reserver-person-ink:#89556E; }
+body.host-page.tv-mode[data-tv-theme="pixel"] { --reserver-badge-bg:#8BE765; --reserver-badge-fg:#14202D; --reserver-person-ink:#91F970; }
+body.host-page.tv-mode[data-tv-theme="editorial"] { --reserver-badge-bg:#B92830; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#A4252F; }
+body.host-page.tv-mode[data-tv-theme="y2k"] { --reserver-badge-bg:#A5A1EC; --reserver-badge-fg:#14202D; --reserver-person-ink:#5040A5; }
+body.host-page.tv-mode[data-tv-theme="swiss"] { --reserver-badge-bg:#D52F36; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#B71925; }
+body.host-page.tv-mode[data-tv-theme="surreal"] { --reserver-badge-bg:#6F50B5; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#63E8D5; }
+body.host-page.tv-mode[data-tv-theme="bohemian"] { --reserver-badge-bg:#DCAB72; --reserver-badge-fg:#14202D; --reserver-person-ink:#FFE0A7; }
+body.host-page.tv-mode[data-tv-theme="victorian"] { --reserver-badge-bg:#933F54; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#E6CC92; }
+body.host-page.tv-mode[data-tv-theme="graffiti"] { --reserver-badge-bg:#F569B6; --reserver-badge-fg:#14202D; --reserver-person-ink:#95FF6D; }
+body.host-page.tv-mode[data-tv-theme="aurora"] { --reserver-badge-bg:#78DFCE; --reserver-badge-fg:#14202D; --reserver-person-ink:#84F4D5; }
+body.host-page.tv-mode[data-tv-theme="handwritten"] { --reserver-badge-bg:#486EAE; --reserver-badge-fg:#FFFFFF; --reserver-person-ink:#3966AB; }
+
+/* The NOW badge and each UP NEXT reserver badge share one solid palette. */
+/* Full Mode stays readable over bright/moving YouTube video, without alpha. */
+body.host-page.tv-mode.tv-full-mode #sessionPanel .tv-full-singer-badge {
+  background: var(--reserver-badge-bg) !important;
+  color: var(--reserver-badge-fg) !important;
+  border-color: var(--reserver-badge-fg) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25) !important;
+  text-shadow: none !important;
+}
+
+/* Standard TV: recolorable single-color person icon replaces fixed-color emoji. */
+/* Small text / cards stay at their existing heights, widths, and font sizes. */
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-queue-text .tv-queue-singer {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  gap: 3px;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-queue-person-icon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  color: var(--reserver-person-ink) !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-queue-singer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
