@@ -36,11 +36,11 @@ body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-fill {
 }
 body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-track {
   width: 100% !important;
-  background: rgba(255,255,255,.27) !important;
+  background: rgba(255,255,255,.12) !important;
 }
 body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-fill {
   width: 0%;
-  background: #fff !important;
+  background: rgba(255,255,255,.60) !important;
   transition: width 200ms linear !important;
 }
 body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-handle {
@@ -55,8 +55,8 @@ body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-handle {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: #fff !important;
-  box-shadow: 0 0 2px rgba(0,0,0,.65), 0 0 5px rgba(255,255,255,.30) !important;
+  background: rgba(255,255,255,.78) !important;
+  box-shadow: 0 0 2px rgba(0,0,0,.30) !important;
   transform: translate(-50%,-50%) !important;
   transition: left 200ms linear !important;
 }
