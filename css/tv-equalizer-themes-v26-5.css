@@ -1,0 +1,70 @@
+/* Open Karaoke V26.5 | TV equalizer theme colors only.
+ * All 29 palettes follow the Host data-tv-theme selector.
+ * No changes to bar count, heights, layout, animations, or sampling logic.
+ * Kept lightweight: static CSS gradients, no blur/filter/additional animations.
+ */
+body.host-page.tv-mode {
+  --eq-top: #ffe1a0;
+  --eq-main: #ffb24a;
+  --eq-bottom: #ad5922;
+  --eq-led: #ffc56b;
+  --eq-label: #fff1cc;
+  --eq-radius: 5px 5px 2px 2px;
+}
+body.host-page.tv-mode[data-tv-theme="classic"] { --eq-top:#ffe1a0; --eq-main:#ffb24a; --eq-bottom:#ad5922; --eq-led:#ffc56b; --eq-label:#fff1cc; --eq-radius:5px 5px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="neon"] { --eq-top:#90faff; --eq-main:#896cff; --eq-bottom:#5f37b5; --eq-led:#59e6e7; --eq-label:#aef8ff; --eq-radius:6px 6px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="studio"] { --eq-top:#d2a76d; --eq-main:#95612e; --eq-bottom:#684024; --eq-led:#997043; --eq-label:#6a452c; --eq-radius:4px 4px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="disco"] { --eq-top:#96fbff; --eq-main:#f15ad0; --eq-bottom:#9638b8; --eq-led:#b77aff; --eq-label:#a1f9ff; --eq-radius:7px 7px 3px 3px; }
+body.host-page.tv-mode[data-tv-theme="ocean"] { --eq-top:#a5f4e5; --eq-main:#38bace; --eq-bottom:#176c99; --eq-led:#70e4d1; --eq-label:#b8fff2; --eq-radius:6px 6px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="christmas"] { --eq-top:#ffdfac; --eq-main:#cd515c; --eq-bottom:#752b41; --eq-led:#70d4a0; --eq-label:#ffecbb; --eq-radius:5px 5px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="spider"] { --eq-top:#addbff; --eq-main:#d75763; --eq-bottom:#763d70; --eq-led:#65b6ff; --eq-label:#c0e3ff; --eq-radius:5px 5px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="gold"] { --eq-top:#fff0c5; --eq-main:#d4a64a; --eq-bottom:#977034; --eq-led:#e1c17d; --eq-label:#fae7b8; --eq-radius:5px 5px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="pink"] { --eq-top:#ffe1f4; --eq-main:#df82b3; --eq-bottom:#ab5386; --eq-led:#f8a4cf; --eq-label:#ffe6f5; --eq-radius:7px 7px 3px 3px; }
+body.host-page.tv-mode[data-tv-theme="minimal"] { --eq-top:#a4afbc; --eq-main:#5e6b7b; --eq-bottom:#1c2736; --eq-led:#576271; --eq-label:#35404d; --eq-radius:2px 2px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="maximal"] { --eq-top:#d4ff91; --eq-main:#f953b7; --eq-bottom:#9d37af; --eq-led:#f6d968; --eq-label:#d9ffa1; --eq-radius:7px 7px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="futuristic"] { --eq-top:#d2fcff; --eq-main:#51c9dc; --eq-bottom:#196e99; --eq-led:#6beaff; --eq-label:#c5faff; --eq-radius:3px 3px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="vector"] { --eq-top:#ffe5a3; --eq-main:#e9695f; --eq-bottom:#a8385a; --eq-led:#65d7e1; --eq-label:#ffe4b2; --eq-radius:2px 2px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="collage"] { --eq-top:#e4ad81; --eq-main:#b84c4e; --eq-bottom:#733f3e; --eq-led:#be7861; --eq-label:#754339; --eq-radius:4px 4px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="retro"] { --eq-top:#fce0a5; --eq-main:#dc8450; --eq-bottom:#9f4f38; --eq-led:#e7bd6d; --eq-label:#f9e2b2; --eq-radius:4px 4px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="cyberpunk"] { --eq-top:#d9ff79; --eq-main:#52d9e5; --eq-bottom:#2786b1; --eq-led:#e3e96b; --eq-label:#e5ff94; --eq-radius:2px 2px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="popart"] { --eq-top:#f9bb80; --eq-main:#d6384a; --eq-bottom:#972e3b; --eq-led:#4e64ba; --eq-label:#a42b3c; --eq-radius:1px 1px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="glass"] { --eq-top:#e7f5ff; --eq-main:#98c5f1; --eq-bottom:#587eac; --eq-led:#b3d7f9; --eq-label:#e2f1ff; --eq-radius:999px; }
+body.host-page.tv-mode[data-tv-theme="clay"] { --eq-top:#e8b9ac; --eq-main:#c16b71; --eq-bottom:#8c5b6f; --eq-led:#b67e98; --eq-label:#74434e; --eq-radius:8px 8px 4px 4px; }
+body.host-page.tv-mode[data-tv-theme="pixel"] { --eq-top:#e4ff98; --eq-main:#79db5c; --eq-bottom:#398950; --eq-led:#fae573; --eq-label:#dbff9b; --eq-radius:0px; }
+body.host-page.tv-mode[data-tv-theme="editorial"] { --eq-top:#cd7772; --eq-main:#b42e3d; --eq-bottom:#74242c; --eq-led:#a04e57; --eq-label:#812a34; --eq-radius:1px 1px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="y2k"] { --eq-top:#b8dcff; --eq-main:#7d71cd; --eq-bottom:#4b579e; --eq-led:#63b8c7; --eq-label:#574d9b; --eq-radius:999px; }
+body.host-page.tv-mode[data-tv-theme="swiss"] { --eq-top:#ed9c9c; --eq-main:#d12839; --eq-bottom:#912330; --eq-led:#d44b56; --eq-label:#8e202d; --eq-radius:1px 1px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="surreal"] { --eq-top:#f8d1a2; --eq-main:#8780df; --eq-bottom:#45749b; --eq-led:#6ae0bd; --eq-label:#ffdbb4; --eq-radius:7px 7px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="bohemian"] { --eq-top:#f0ce99; --eq-main:#d87958; --eq-bottom:#954b3c; --eq-led:#cea575; --eq-label:#f7dcac; --eq-radius:6px 6px 2px 2px; }
+body.host-page.tv-mode[data-tv-theme="victorian"] { --eq-top:#e8d5a8; --eq-main:#b65766; --eq-bottom:#7b3946; --eq-led:#c9a268; --eq-label:#eadbb9; --eq-radius:3px 3px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="graffiti"] { --eq-top:#c2fc9b; --eq-main:#f04d9c; --eq-bottom:#844cba; --eq-led:#e7d269; --eq-label:#ccfba9; --eq-radius:2px 2px 1px 1px; }
+body.host-page.tv-mode[data-tv-theme="aurora"] { --eq-top:#a6f8d6; --eq-main:#8887df; --eq-bottom:#477f9f; --eq-led:#7dddbc; --eq-label:#b5f9e7; --eq-radius:999px; }
+body.host-page.tv-mode[data-tv-theme="handwritten"] { --eq-top:#8aaed9; --eq-main:#4369a4; --eq-bottom:#304873; --eq-led:#6f94c5; --eq-label:#395680; --eq-radius:5px 5px 2px 2px; }
+
+/* Override V22's hard-coded orange gradient without touching the V25
+   analyser-controlled --real-meter-level/--real-led-alpha custom properties. */
+body.host-page.tv-mode #sessionPanel .tv-retro-status .tv-equalizer .tv-eq-bar {
+  background: linear-gradient(180deg, var(--eq-top) 0%, var(--eq-main) 47%, var(--eq-bottom) 100%) !important;
+  border-radius: var(--eq-radius) !important;
+  /* V25 already removes all glows for a fast, clean signal display. */
+  box-shadow: none !important;
+}
+body.host-page.tv-mode #sessionPanel .tv-retro-status .tv-led-meter .tv-led-dot {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--eq-led) 87%, white) 0%,
+    var(--eq-led) 56%,
+    color-mix(in srgb, var(--eq-led) 76%, black) 100%) !important;
+  border-color: color-mix(in srgb, var(--eq-led) 30%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+/* Previously fixed green STATUS label and gold VISUAL source now match theme.
+   Preserve all 10px captions from V26.4; colors only. */
+body.host-page.tv-mode #sessionPanel .tv-retro-status .tv-meter-label.right {
+  color: var(--eq-label) !important;
+}
+body.host-page.tv-mode #sessionPanel .tv-retro-status #tvMeterOpenBtn[data-state="visual"] {
+  color: var(--eq-label) !important;
+}
+body.host-page.tv-mode #tvMeterSourceStatus[data-state="visual"] {
+  color: var(--eq-label) !important;
+}

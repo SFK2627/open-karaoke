@@ -1,0 +1,19 @@
+/* Open Karaoke V26.4 | Standard TV Mode only.
+   Increase ONLY the control-bar captions. Keep all existing heights,
+   column widths, player buttons, song title and reserved-name styling.
+   Inherit each theme's established font, weight, and accent colors. */
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-retro-controls::before {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  letter-spacing: .10em !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-retro-label {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  letter-spacing: .10em !important;
+}
+body.host-page.tv-mode:not(.tv-full-mode) #sessionPanel .tv-meter-label {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  letter-spacing: .09em !important;
+}
