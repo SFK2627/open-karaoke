@@ -49,14 +49,14 @@ body.host-page.tv-mode.tv-full-mode .full-mode-video-progress-handle {
   z-index: 1 !important;
   left: 0%;
   top: 50% !important;
-  width: 10px !important;
-  height: 10px !important;
+  width: 6px !important;
+  height: 6px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50% !important;
   background: rgba(255,255,255,.78) !important;
-  box-shadow: 0 0 2px rgba(0,0,0,.30) !important;
+  box-shadow: none !important;
   transform: translate(-50%,-50%) !important;
   transition: left 200ms linear !important;
 }
